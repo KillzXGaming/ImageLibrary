@@ -270,7 +270,13 @@ namespace ImageLibrary.Formats.Encoders
                         palette[0] = min;
                         palette[1] = max;
 
-                        if (min > max)
+                        if (snorm)
+                        {
+                            CalculateBC3AlphaS(palette);
+                            for (int i = 0; i < 8; i++)
+                                palette[i] += 0x80;
+                        }
+                        else if (min > max)
                         {
                             for (int i = 1; i < 7; i++)
                             {

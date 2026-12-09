@@ -54,32 +54,32 @@ namespace ImageLibrary
             {
                 if (_loaded)
                     return;
-                _loaded = true;
-            }
 
-            foreach (var folder in CodecFolders.Where(Directory.Exists))
-            {
-                AppDomain.CurrentDomain.AssemblyResolve += (s, e) => Resolve(folder, e);
-
-                var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetName().Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                foreach (var file in Directory.GetFiles(folder, "*.dll"))
+                foreach (var folder in CodecFolders.Where(Directory.Exists))
                 {
-                    try
+                    AppDomain.CurrentDomain.AssemblyResolve += (s, e) => Resolve(folder, e);
+
+                    var loaded = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetName().Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    foreach (var file in Directory.GetFiles(folder, "*.dll"))
                     {
-                        if (loaded.Contains(AssemblyName.GetAssemblyName(file).Name))
-                            continue;
-                        var assembly = Assembly.LoadFrom(file);
-                        foreach (var type in GetTypes(assembly))
+                        try
                         {
-                            if (!type.IsAbstract && !type.IsInterface && typeof(IImageCodec).IsAssignableFrom(type))
-                                Subscribe((IImageCodec)Activator.CreateInstance(type));
+                            if (loaded.Contains(AssemblyName.GetAssemblyName(file).Name))
+                                continue;
+                            var assembly = Assembly.LoadFrom(file);
+                            foreach (var type in GetTypes(assembly))
+                            {
+                                if (!type.IsAbstract && !type.IsInterface && typeof(IImageCodec).IsAssignableFrom(type))
+                                    Subscribe((IImageCodec)Activator.CreateInstance(type));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Failed to load codec {Path.GetFileName(file)}: {ex.Message}");
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Failed to load codec {Path.GetFileName(file)}: {ex.Message}");
-                    }
                 }
+                _loaded = true;
             }
         }
 
