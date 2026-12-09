@@ -65,7 +65,6 @@ namespace ImageLibrary.Formats.Encoders
                     case BcnFormats.BC1: format = ImageDds.ImageFormat.BC1RgbaUnorm; break;
                     case BcnFormats.BC3: format = ImageDds.ImageFormat.BC3RgbaUnorm; break;
                     case BcnFormats.BC4: format = ImageDds.ImageFormat.BC4RUnorm; break;
-                    case BcnFormats.BC4S: format = ImageDds.ImageFormat.BC4RSnorm; break;
                     case BcnFormats.BC5: format = ImageDds.ImageFormat.BC5RgUnorm; break;
                     case BcnFormats.BC6: format = ImageDds.ImageFormat.BC6hRgbUfloat; break;
                     case BcnFormats.BC6S: format = ImageDds.ImageFormat.BC6hRgbSfloat; break;
@@ -170,7 +169,6 @@ namespace ImageLibrary.Formats.Encoders
                     case BcnFormats.BC1: format = ImageDds.ImageFormat.BC1RgbaUnorm; break;
                     case BcnFormats.BC3: format = ImageDds.ImageFormat.BC3RgbaUnorm; break;
                     case BcnFormats.BC4: format = ImageDds.ImageFormat.BC4RUnorm; break;
-                    case BcnFormats.BC4S: format = ImageDds.ImageFormat.BC4RSnorm; break;
                     case BcnFormats.BC5: format = ImageDds.ImageFormat.BC5RgUnorm; break;
                     case BcnFormats.BC6: format = ImageDds.ImageFormat.BC6hRgbUfloat; break;
                     case BcnFormats.BC6S: format = ImageDds.ImageFormat.BC6hRgbSfloat; break;
@@ -214,7 +212,17 @@ namespace ImageLibrary.Formats.Encoders
             }
 
             var colors = encoder.EncodeToRawBytes(input, (int)width, (int)height, PixelFormat.Rgba32);
-            return colors[0];
+            var encoded = colors[0];
+            if (Format == BcnFormats.BC4S)
+            {
+                for (int i = 0; i + 1 < encoded.Length; i += 8)
+                {
+                    encoded[i] ^= 0x80;
+                    encoded[i + 1] ^= 0x80;
+                }
+                return encoded;
+            }
+            return encoded;
         }
 
         public override string ToString() => $"{this.Format}_{this.EncoderType}";
