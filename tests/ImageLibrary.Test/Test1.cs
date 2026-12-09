@@ -26,17 +26,17 @@ namespace ImageLibrary.Test
 
             GenericTextureBase textureBase = new();
             textureBase.ImageFormat = new ImageFormat(TextureFormat.RGBA8_SRGB);
-         /*   textureBase.PlatformSwizzle = new PlatformSwizzle.PlatformSwizzleWiiU(WiiU.GX2.GX2SurfaceFormat.T_BC1_UNORM)
+            textureBase.PlatformSwizzle = new PlatformSwizzle.PlatformSwizzleWiiU(WiiU.GX2.GX2SurfaceFormat.T_BC1_UNORM)
             {
                 SurfaceDimension = WiiU.GX2.GX2SurfaceDimension.DIM_CUBE,   
-            };*/
+            };
             textureBase.Import(CUBEMAP_FILE, new ImportSettings()
             {
                 CrossCubemap = true, MipCount = 2,
             });
             // Slice inject test
-          //  textureBase.ImportSlices(IMG_FILE, array:0, depth:0, mip:1);
-            textureBase.ExportDDS(Path.Combine(OUTPUT_FOLDER, $"CUBEMAP_switch.dds"));
+            textureBase.ImportSlices(IMG_FILE, array:0, depth:0, mip:1);
+            textureBase.ExportDDS(Path.Combine(OUTPUT_FOLDER, $"CUBEMAP_wiiu.dds"));
         }
         
         [TestMethod]
@@ -61,8 +61,7 @@ namespace ImageLibrary.Test
             textureBase.ExportDDS(Path.Combine(OUTPUT_FOLDER, $"TEST_{format}.dds"));
         }
         
-        /*
-
+       
         [TestMethod]
         [DataRow(TextureFormat.ASTC_4x4_UNORM)]
         [DataRow(TextureFormat.ASTC_5x4_UNORM)]
@@ -173,6 +172,6 @@ namespace ImageLibrary.Test
             textureBase.ImageFormat = new ImageFormatDS(format);
             textureBase.Import(image);
             textureBase.Export(Path.Combine(OUTPUT_FOLDER, $"NITRO_{format}.png"));
-        }*/
+        }
     }
 }
