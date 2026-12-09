@@ -19,7 +19,7 @@ namespace ImageLibrary.Formats.Encoders
         public static unsafe byte[] Decode(byte[] input, uint width, uint height, ImageFormat format)
         {
             nint decodedDataPtr = nint.Zero;
-            ulong decodedLen;
+            ulong decodedLen = 0;
 
             bool isSingle = format == ImageFormat.BC1RgbaUnorm || format == ImageFormat.BC4RUnorm;
             var bitsPerPixel = isSingle ? 8u : 16u;
@@ -49,7 +49,7 @@ namespace ImageLibrary.Formats.Encoders
             finally
             {
                 if (decodedDataPtr != nint.Zero)
-                    ImageDdsNative.free_decoded_data(decodedDataPtr);
+                    ImageDdsNative.free_data(decodedDataPtr, (nuint)decodedLen);
             }
         }
 
@@ -63,7 +63,7 @@ namespace ImageLibrary.Formats.Encoders
             height = (uint)((int)height + 3 & ~3); // Align height to the next multiple of 4
 
             nint encodedDataPtr = nint.Zero;
-            ulong encodedLen;
+            ulong encodedLen = 0;
 
             bool isSingle = format == ImageFormat.BC1RgbaUnorm || format == ImageFormat.BC4RUnorm;
             var bitsPerPixel = isSingle ? 8u : 16u;
@@ -94,7 +94,7 @@ namespace ImageLibrary.Formats.Encoders
             finally
             {
                 if (encodedDataPtr != nint.Zero)
-                    ImageDdsNative.free_encoded_data(encodedDataPtr);
+                    ImageDdsNative.free_data(encodedDataPtr, (nuint)encodedLen);
             }
         }
 
@@ -298,10 +298,6 @@ namespace ImageLibrary.Formats.Encoders
             out uint out_encoded_len);
 
         [DllImport("image_dds", EntryPoint = "free_data")]
-        public static unsafe extern uint free_encoded_data(nint encoded_data);
-
-
-        [DllImport("image_dds", EntryPoint = "free_data")]
-        public static unsafe extern uint free_decoded_data(nint encoded_data);
+        public static extern void free_data(nint data, nuint len);
     }
 }

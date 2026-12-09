@@ -166,30 +166,14 @@ namespace ImageLibrary.PlatformSwizzle
             return surf;
         }
 
+        // each surface as Deswizzle reads it (decoding all levels at once got images that are not a multiple of the tile size wrong)
         public override byte[] DeswizzleAllSurfaces(GenericTextureBase texture)
         {
-            uint bpp = texture.ImageFormat.GetBytesPerPixel();
-
-            GX2.GX2Surface surf = new GX2.GX2Surface();
-            surf.bpp = bpp;
-            surf.height = texture.Height;
-            surf.width = texture.Width;
-            surf.depth = texture.ArrayCount;
-            surf.alignment = Alignment;
-            surf.aa = (uint)AAMode;
-            surf.dim = (uint)SurfaceDimension;
-            surf.format = (uint)GX2Format;
-            surf.use = (uint)SurfaceUse;
-            surf.pitch = Pitch;
-            surf.data = texture.Data.ToArray();
-            surf.mipData = MipData != null ? MipData : texture.Data.ToArray();
-            surf.mipOffset = MipOffsets != null ? MipOffsets : new uint[0];
-            surf.numMips = texture.MipCount;
-            surf.numArray = texture.ArrayCount;
-            surf.tileMode = (uint)TileMode;
-            surf.swizzle = SwizzleValue;
-
-            return GX2.Decode(surf, -1, -1);
+            var surfaces = new List<byte[]>();
+            for (int a = 0; a < texture.ArrayCount; a++)
+                for (int m = 0; m < texture.MipCount; m++)
+                    surfaces.Add(Deswizzle(texture, a, m));
+            return surfaces.SelectMany(x => x).ToArray();
         }
 
         public override byte[] SwizzleAllSurfaces(GenericTextureBase texture, byte[] imageData)

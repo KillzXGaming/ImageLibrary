@@ -545,7 +545,7 @@ namespace ImageLibrary
                             Format == DXGI_FORMAT.DXGI_FORMAT_B8G8R8A8_UNORM_SRGB ||
                             Format == DXGI_FORMAT.DXGI_FORMAT_B8G8R8X8_UNORM_SRGB;
 
-            if (IsDX10 || ForceDX10 || isSrgb)
+            if (IsDX10 || ForceDX10 || isSrgb || Format == DXGI_FORMAT.DXGI_FORMAT_R8G8_UNORM) 
             {
                 PfHeader.Flags = (uint)DDPF.FOURCC;
                 PfHeader.FourCC = FOURCC_DX10;

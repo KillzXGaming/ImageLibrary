@@ -3,7 +3,6 @@ using ImageLibrary.Utils;
 using ImageLibrary.Formats.Encoders;
 using ImageLibrary.Interfaces;
 using ImageLibrary.PlatformSwizzle;
-using ImageLibrary.Utils;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
@@ -183,6 +182,11 @@ namespace ImageLibrary
         /// </summary>
         public object UserViewModel { get; set; }
 
+        /// <summary>
+        /// Set if the texture is being processed such as creating a render handle.
+        /// </summary>
+        public bool IsProcessing = false;
+
         public GenericTextureBase()
         {
             this.PropertiesObject = new PropertyDisplay(this); 
@@ -243,11 +247,38 @@ namespace ImageLibrary
         public virtual void Import(string filePath, ImportSettings settings = null)
         {
             if (filePath.EndsWith(".dds") || filePath.EndsWith(".dds2"))
-                Import(new DdsFile(filePath));
+            {
+                var dds = new DdsFile(filePath);
+                if (SupportedFormats.Count == 0 || IsFormatSupported(dds.Format))
+                    Import(dds);
+                else
+                {
+                    var source = new GenericTextureBase();
+                    source.Import(dds);
+                    ImportConverted(source, settings);
+                }
+            }
             else if (filePath.EndsWith(".astc"))
-                Import(new AstcFile(filePath));
+            {
+                var astc = new AstcFile(filePath);
+                if (!Import(astc))
+                {
+                    var source = new GenericTextureBase { SupportedFormats = { new ImageFormat(astc.GetEncoder()) } };
+                    source.Import(astc);
+                    ImportConverted(source, settings);
+                }
+            }
             else
                 Import(Image.Load<Rgba32>(filePath), settings);
+        }
+
+        // Converts the format to one that is supported.
+        private void ImportConverted(GenericTextureBase source, ImportSettings settings)
+        {
+            settings ??= new ImportSettings  { 
+                MipCount = (int)Math.Max(1, Math.Min(MipCount, ImageFormat.CalculateMipCount(source.Width, source.Height)))
+            };
+            Import(source.ToImage(), settings);
         }
 
         /// <summary>
@@ -358,6 +389,7 @@ namespace ImageLibrary
             this.MipCount = textureBase.MipCount;
             this.Type = textureBase.Type;
             this.ImageFormat = textureBase.ImageFormat;
+            (this.PlatformSwizzle as PlatformSwizzleWiiU)?.UpdateFormat(this.ImageFormat);
             // Reswizzle if needed
             if (textureBase.PlatformSwizzle != this.PlatformSwizzle)
             {
@@ -387,6 +419,7 @@ namespace ImageLibrary
             this.MipCount = dds.MainHeader.MipCount;
             this.Type = TextureType.Texture2D;
             this.ImageFormat = new ImageFormat(dds.Format);
+            (this.PlatformSwizzle as PlatformSwizzleWiiU)?.UpdateFormat(this.ImageFormat);
 
             // Cubemap array if dx10 with arrays
             if (dds.IsCubeMap && dds.IsDX10 && dds.ArrayCount > 1)
@@ -428,6 +461,7 @@ namespace ImageLibrary
             this.MipCount = 1;
             this.Type = TextureType.Texture2D;
             this.ImageFormat = new ImageFormat(astc.GetEncoder());
+            (this.PlatformSwizzle as PlatformSwizzleWiiU)?.UpdateFormat(this.ImageFormat);
 
             var swizzle = this.PlatformSwizzle.SwizzleAllSurfaces(this, astc.DataBlock);
             this.Data = swizzle;
@@ -611,12 +645,31 @@ namespace ImageLibrary
             dds.MainHeader.Depth = this.Depth;
             dds.MainHeader.MipCount = this.MipCount;
 
-            dds.ImageData = this.PlatformSwizzle.DeswizzleAllSurfaces(this);
             dds.Format = this.ImageFormat.GetDDSFormat();
-
-            // Format may need decoding if RGBA8, apply raw rgba surfaces
-            if (dds.Format == DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM)
-                dds.ImageData = ImageUtil.DecodeAllSurfaces(this, dds.ImageData);
+            if (this.ImageFormat is not ImageLibrary.ImageFormat && dds.Format == DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM)
+            {
+                // Console formats (GameCube/Wii, DS, 3DS) decode to rgba8.
+                var surfaces = new List<byte[]>();
+                for (int a = 0; a < this.ArrayCount; a++)
+                    for (int m = 0; m < this.MipCount; m++)
+                    {
+                        var rgba = GetRgba(new ExportSettings { ArrayLevel = a, MipLevel = m, CrossImageCubemap = false });
+                        if (a == 0 && m == 0)
+                        {
+                            dds.MainHeader.Width = rgba.Width;
+                            dds.MainHeader.Height = rgba.Height;
+                        }
+                        surfaces.Add(rgba.Rgba);
+                    }
+                dds.ImageData = ByteUtil.CombineByteArray(surfaces.ToArray());
+            }
+            else
+            {
+                dds.ImageData = this.PlatformSwizzle.DeswizzleAllSurfaces(this);
+                // Format may need decoding if RGBA8, apply raw rgba surfaces
+                if (dds.Format == DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM)
+                    dds.ImageData = ImageUtil.DecodeAllSurfaces(this, dds.ImageData);
+            }
 
             dds.MainHeader.PitchOrLinearSize = (uint)dds.ImageData.Length / this.Depth;
             dds.SetFlags(dds.Format, !IsCubemap && ArrayCount > 6, IsCubemap);

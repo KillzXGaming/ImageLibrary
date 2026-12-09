@@ -13,6 +13,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "samples", "samples", "{AC51
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SampleTest", "samplers\SampleTest\SampleTest.csproj", "{74C4C74D-6B1D-4DC6-855C-69E9DE116D65}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "codecs", "codecs", "{B3F7AC00-30F7-487B-886B-CFEEB6ABBFDD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ImageLibrary.AstcEnc", "codecs\ImageLibrary.AstcEnc.csproj", "{D7E8EA2F-DED5-CCFA-9038-7450C71AA041}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -31,6 +35,10 @@ Global
 		{74C4C74D-6B1D-4DC6-855C-69E9DE116D65}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{74C4C74D-6B1D-4DC6-855C-69E9DE116D65}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{74C4C74D-6B1D-4DC6-855C-69E9DE116D65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7E8EA2F-DED5-CCFA-9038-7450C71AA041}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7E8EA2F-DED5-CCFA-9038-7450C71AA041}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7E8EA2F-DED5-CCFA-9038-7450C71AA041}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7E8EA2F-DED5-CCFA-9038-7450C71AA041}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -38,6 +46,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{AA900933-1BFB-2757-4A88-729D09C8EE4A} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{74C4C74D-6B1D-4DC6-855C-69E9DE116D65} = {AC51DBB1-320A-4634-8B6E-13F3BD0A2150}
+		{D7E8EA2F-DED5-CCFA-9038-7450C71AA041} = {B3F7AC00-30F7-487B-886B-CFEEB6ABBFDD}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {848CD50B-11B2-4107-A235-0DC5A390D525}

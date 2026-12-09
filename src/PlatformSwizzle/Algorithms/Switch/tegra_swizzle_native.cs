@@ -17,11 +17,8 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
 
     public class tegra_swizzle_native_x64
     {
-#if WINDOWS
+        // the file for the running OS is picked by NativeLibraryResolver
         private const string DllName_x64 = "tegra_swizzle_x64";
-#else
-        private const string DllName_x64 = "libtegra_swizzle";
-#endif
 
         // Parameter types mirror the Rust FFI: u32 -> uint, usize -> ulong, bool -> 1 byte.
         [DllImport(DllName_x64, EntryPoint = "swizzle_surface")]
@@ -29,7 +26,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
             byte* source, ulong sourceLength,
             byte* destination, ulong destinationLength,
             BlockDimX64 blockDim, uint blockHeightMip0, uint bytesPerPixel,
-            uint mipmapCount, uint arrayCount, bool is_orin);
+            uint mipmapCount, uint arrayCount, [MarshalAs(UnmanagedType.U1)] bool is_orin);
 
 
         [DllImport(DllName_x64, EntryPoint = "deswizzle_surface")]
@@ -37,7 +34,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
                 byte* source, ulong sourceLength,
                 byte* destination, ulong destinationLength,
                 BlockDimX64 blockDim, uint blockHeightMip0, uint bytesPerPixel,
-                uint mipmapCount, uint arrayCount, bool is_orin);
+                uint mipmapCount, uint arrayCount, [MarshalAs(UnmanagedType.U1)] bool is_orin);
 
         [DllImport(DllName_x64, EntryPoint = "deswizzled_surface_size")]
         public static unsafe extern ulong DeswizzleSurfaceSize(uint width, uint height, uint depth,
@@ -61,7 +58,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
 
         [DllImport(DllName_x64, EntryPoint = "deswizzle_block_linear")]
         public static unsafe extern void DeswizzleBlockLinear(uint width, uint height, uint depth, byte* source, ulong sourceLength,
-             byte* destination, ulong destinationLength, uint blockHeight, uint bytesPerPixel, bool is_orin);
+             byte* destination, ulong destinationLength, uint blockHeight, uint bytesPerPixel, [MarshalAs(UnmanagedType.U1)] bool is_orin);
 
 
         [DllImport(DllName_x64, EntryPoint = "block_height_mip0")]
@@ -73,11 +70,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
 
     public class tegra_swizzle_native_x86
     {
-#if WINDOWS
         private const string DllName_x86 = "tegra_swizzle_x86";
-#else
-        private const string DllName_x86 = "libtegra_swizzle";
-#endif
 
         [DllImport(DllName_x86, EntryPoint = "swizzle_surface")]
         public static unsafe extern void SwizzleSurface(uint width, uint height, uint depth,

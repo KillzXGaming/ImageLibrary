@@ -16,14 +16,15 @@ namespace ImageLibrary.PlatformSwizzle
     /// </summary>
     public class PlatformSwizzleSwitch : PlatformSwizzleBase
     {
-        public int BlockHeightLog2 = -1; // -1 will auto compute the block height log on deswizzle
+        // -1 value will auto compute the block height from the texture height.
+        public int BlockHeightLog2 = -1;
+
         public uint Alignment = 512;
         public uint TileMode;
 
         //Adjusted on encode
         public uint ReadTextureLayout;
         public uint ImageSize;
-
         public long[] MipOffsets = new long[0];
         public long[] MipSizes = new long[0];
 
@@ -67,8 +68,7 @@ namespace ImageLibrary.PlatformSwizzle
                  texture.MipCount, blk_sizes, bpp, image_data.ToArray(), mipLevel);
 
             return TextureConverter.DeswizzleSurfaceSlice(texture.Width, texture.Height, texture.Depth, texture.ArrayCount,
-                 texture.MipCount, blk_sizes, bpp, (uint)arrayLevel, (uint)mipLevel, image_data.ToArray(), IsOrin,
-                 BlockHeightLog2);
+                 texture.MipCount, blk_sizes, bpp, (uint)arrayLevel, (uint)mipLevel, image_data.ToArray(), IsOrin, BlockHeightLog2);
         }
 
         public override byte[] SwizzleSlices(GenericTextureBase texture,
@@ -104,6 +104,7 @@ namespace ImageLibrary.PlatformSwizzle
             return TextureConverter.Swizzle(texture.Width, texture.Height, texture.Depth, texture.ArrayCount,
                  texture.MipCount, blk_sizes, bpp, imageData, IsOrin);
         }
+
 
         // Computes mipmap offsets/sizes
         private void CalculateMipInfo(GenericTextureBase texture)
@@ -182,7 +183,7 @@ namespace ImageLibrary.PlatformSwizzle
         /// <param name="texture"></param>
         /// <param name="slices"></param>
         /// <returns></returns>
-        public byte[] SetSlices(GenericTextureBase texture, List<List<byte[]>> slices)
+        public byte[] SetSlices(GenericTextureBase texture, List<List<byte[]>>  slices)
         {
             uint bpp = texture.ImageFormat.GetBytesPerPixel();
             uint bw = ImageFormat.GetBlockWidth(texture.ImageFormat);

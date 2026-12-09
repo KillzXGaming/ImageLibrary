@@ -1,7 +1,8 @@
-﻿using System;
-using System.Linq;
-using System.Collections.Generic;
+﻿using FontLibrary;
 using ImageLibrary.Utils;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ImageLibrary.WiiU
 {
@@ -41,58 +42,9 @@ namespace ImageLibrary.WiiU
             public byte[] data;
             public byte[] mipData;
 
-            public uint[] mipOffset = new uint[13];
+            public uint[] mipOffset;
             public byte[] compSel;
             public uint[] texRegs;
-
-            public void Read(BinaryReader reader)
-            {
-                dim = reader.ReadUInt32();
-                width = reader.ReadUInt32();
-                height = reader.ReadUInt32();
-                depth = reader.ReadUInt32();
-                numMips = reader.ReadUInt32();
-                format = reader.ReadUInt32();
-                aa = reader.ReadUInt32();
-                use = reader.ReadUInt32();
-                imageSize = reader.ReadUInt32();
-                imagePtr = reader.ReadUInt32();
-                mipSize = reader.ReadUInt32();
-                mipPtr = reader.ReadUInt32();
-                tileMode = reader.ReadUInt32();
-                swizzle = reader.ReadUInt32();
-                alignment = reader.ReadUInt32();
-                pitch = reader.ReadUInt32();
-                for (int i = 0; i < 13; i++)
-                    mipOffset[i] = reader.ReadUInt32();
-                firstMip = reader.ReadUInt32();
-                imageCount = reader.ReadUInt32();
-                firstSlice = reader.ReadUInt32();
-            }
-            public void Write(BinaryWriter writer)
-            {
-                writer.Write(dim);
-                writer.Write(width);
-                writer.Write(height);
-                writer.Write(depth);
-                writer.Write(numMips);
-                writer.Write(format);
-                writer.Write(aa);
-                writer.Write(use);
-                writer.Write(imageSize);
-                writer.Write(imagePtr);
-                writer.Write(mipSize);
-                writer.Write(mipPtr);
-                writer.Write(tileMode);
-                writer.Write(swizzle);
-                writer.Write(alignment);
-                writer.Write(pitch);
-                for (int i = 0; i < mipOffset.Length; i++)
-                    writer.Write(mipOffset[i]);
-                writer.Write(firstMip);
-                writer.Write(imageCount);
-                writer.Write(firstSlice);
-            }
         };
 
         public static uint expPitch = 0;
@@ -518,12 +470,14 @@ namespace ImageLibrary.WiiU
                 TileMode = GX2.getDefaultGX2TileMode((uint)SurfaceDim, Width, Height, 1, (uint)Format, 0, 1);
 
             uint tilingDepth = surfOut.depth;
+            if (TileMode == 3) tilingDepth /= 4;
 
-            if (TileMode == 3)
-                tilingDepth /= 4;
 
-           // if (tilingDepth != 1)
-             //   throw new Exception($"Unsupported Depth {surfOut.depth}!");
+            if (SurfaceDim == (uint)GX2SurfaceDimension.DIM_CUBE)
+            {
+                if (Depth != 6 && Depth % 6 != 0)
+                    throw new Exception($"Cubemap must have depth 6 but got {Depth}");
+            }
 
             int tiling1dLevel = 0;
             bool tiling1dLevelSet = false;
@@ -536,52 +490,71 @@ namespace ImageLibrary.WiiU
 
             uint Splice = 0;
 
-            for (int arrayLevel = 0; arrayLevel < Depth; arrayLevel++)
+            for (int mipLevel = 0; mipLevel < MipCount; mipLevel++)
             {
-                surfOut = getSurfaceInfo((GX2SurfaceFormat)Format, Width, Height, Depth, SurfaceDim, TileMode, AAMode, 0);
-                for (int mipLevel = 0; mipLevel < MipCount; mipLevel++)
+                var result = TextureHelper.GetCurrentMipSize(Width, Height, blkWidth, blkHeight, bpp, mipLevel);
+
+                uint offset = result.Item1;
+                uint size = result.Item2;
+
+                byte[] data_ = new byte[size];
+                Array.Copy(imageData, offset, data_, 0, size);
+
+                uint width_ = Math.Max(1, Width >> mipLevel);
+                uint height_ = Math.Max(1, Height >> mipLevel);
+
+                if (mipLevel != 0)
                 {
-                    var result = TextureHelper.GetCurrentMipSize(Width, Height, blkWidth, blkHeight, bpp, mipLevel);
+                    surfOut = GX2.getSurfaceInfo((GX2SurfaceFormat)Format, Width, Height, 1, 1, TileMode, 0, mipLevel);
 
-                    uint offset = result.Item1;
-                    uint size = result.Item2;
-
-                    byte[] data_ = new byte[size];
-                    Array.Copy(imageData, offset, data_, 0, size);
-
-                    uint width_ = Math.Max(1, Width >> mipLevel);
-                    uint height_ = Math.Max(1, Height >> mipLevel);
-
-                    if (mipLevel != 0)
-                    {
-                        surfOut = GX2.getSurfaceInfo((GX2SurfaceFormat)Format, Width, Height, 1, 1, TileMode, 0, mipLevel);
-
-                        if (mipLevel == 1)
-                            mipOffsets.Add(imageSize);
-                        else
-                            mipOffsets.Add(mipSize);
-                    }
-
-                    data_ = ByteUtil.CombineByteArray(data_, new byte[surfOut.surfSize - size]);
-                    byte[] dataAlignBytes = new byte[RoundUp(mipSize, surfOut.baseAlign) - mipSize];
-
-                    if (mipLevel != 0)
-                        mipSize += (uint)(surfOut.surfSize + dataAlignBytes.Length);
-
-                    byte[] SwizzledData = GX2.swizzle(width_, height_, surfOut.depth, surfOut.height, (uint)Format, 0, 1, surfOut.tileMode, s,
-                            surfOut.pitch, surfOut.bpp, Splice, 0, data_);
-
-                    Swizzled.Add(dataAlignBytes.Concat(SwizzledData).ToArray());
-
-                    if (surfOut.tileMode == 1 || surfOut.tileMode == 2 ||
-                        surfOut.tileMode == 3 || surfOut.tileMode == 16)
-                    {
-                        tiling1dLevelSet = true;
-                    }
-
-                    if (tiling1dLevelSet == false)
-                        tiling1dLevel += 1;
+                    if (mipLevel == 1)
+                        mipOffsets.Add(imageSize);
+                    else
+                        mipOffsets.Add(mipSize);
                 }
+
+                data_ = ByteUtil.CombineByteArray(data_, new byte[surfOut.surfSize - size]);
+                byte[] dataAlignBytes = new byte[RoundUp(mipSize, surfOut.baseAlign) - mipSize];
+
+                if (mipLevel != 0)
+                    mipSize += (uint)(surfOut.surfSize + dataAlignBytes.Length);
+
+                byte[] SwizzledData = new byte[0];
+                if (Depth > 1)
+                {
+                    // Swizzle per depth slice
+                    uint sliceSizeLinear = result.Item2; 
+                    List<byte> allSlicesSwizzled = new List<byte>();
+                    for (uint sl = 0; sl < Depth; sl++)
+                    {
+                        byte[] slicedData = new byte[sliceSizeLinear];
+                        long srcOffset = (long)offset + (long)sl * sliceSizeLinear;
+                        Array.Copy(imageData, srcOffset, slicedData, 0, Math.Min(sliceSizeLinear, imageData.Length - srcOffset));
+
+                        byte[] swizzledSlice = GX2.swizzle(width_, height_, surfOut.depth, surfOut.height,
+                            (uint)Format, 0, 1, surfOut.tileMode, s,
+                            surfOut.pitch, surfOut.bpp, sl, 0, slicedData);
+
+                        allSlicesSwizzled.AddRange(swizzledSlice);
+                    }
+                    SwizzledData = allSlicesSwizzled.ToArray();
+                }
+                else
+                {
+                    SwizzledData = GX2.swizzle(width_, height_, surfOut.depth, surfOut.height, (uint)Format, 0, 1, surfOut.tileMode, s,
+                        surfOut.pitch, surfOut.bpp, Splice, 0, data_);
+                }
+
+                Swizzled.Add(dataAlignBytes.Concat(SwizzledData).ToArray());
+
+                if (surfOut.tileMode == 1 || surfOut.tileMode == 2 ||
+                    surfOut.tileMode == 3 || surfOut.tileMode == 16)
+                {
+                    tiling1dLevelSet = true;
+                }
+
+                if (tiling1dLevelSet == false)
+                    tiling1dLevel += 1;
             }
 
             if (tiling1dLevelSet)
@@ -739,6 +712,8 @@ namespace ImageLibrary.WiiU
             int dataOffset = 0;
             int mipDataOffset = 0;
 
+            List<byte[]> bytes = new();
+
             for (int arrayLevel = 0; arrayLevel < depthCount; arrayLevel++)
             {
                 int mipSpliceSize = 0;
@@ -748,6 +723,7 @@ namespace ImageLibrary.WiiU
                     var MipSurfInfo = getSurfaceInfo((GX2SurfaceFormat)tex.format, tex.width, tex.height, tex.depth, (uint)tex.dim, (uint)tex.tileMode, (uint)tex.aa, mipLevel);
 
                     bool GetLevel = (arrayLevel == ArrayIndex && mipLevel == MipIndex);
+                    bool AllSurfaces = ArrayIndex == -1;
 
                     uint swizzle = tex.swizzle;
 
@@ -781,21 +757,24 @@ namespace ImageLibrary.WiiU
                         Array.Copy(tex.data, 0, data, 0, tex.data.Length);
                         Array.Copy(tex.data, (uint)dataOffset, data, 0, size);
                     }
-                    if (GetLevel)
+                    if (GetLevel || AllSurfaces)
                     {
                         byte[] deswizzled = deswizzle(width_, height_, MipSurfInfo.depth, MipSurfInfo.height, (uint)tex.format, 0, tex.use,
                         MipSurfInfo.tileMode, (uint)swizzle, MipSurfInfo.pitch, MipSurfInfo.bpp, (uint)arrayLevel, 0, data);
                         //Create a copy and use that to remove uneeded data
                         byte[] result_ = new byte[size];
                         Array.Copy(deswizzled, 0, result_, 0, size);
-                        return result_;
+                        bytes.Add(result_);
+
+                        if (GetLevel)
+                            return result_;
                     }
                 }
 
                 dataOffset += (int)ImageSurfInfo.sliceSize;
                 mipDataOffset += mipSpliceSize;
             }
-            return null;
+            return ByteUtil.CombineByteArray(bytes.ToArray());
         }
 
         public static List<List<byte[]>> Decode(GX2Surface tex, string DebugTextureName = "")
@@ -2748,8 +2727,7 @@ namespace ImageLibrary.WiiU
                 {
                     aSurfIn.height = (uint)Math.Max(1, surfaceHeight >> level);
                     aSurfIn.numSlices = (uint)Math.Max(6, surfaceDepth);
-                    if (surfaceDepth == 6)
-                        aSurfIn.flags.value |= 0x10;
+                    aSurfIn.flags.value |= 0x10;
                 }
                 else if (dim == 4)
                 {

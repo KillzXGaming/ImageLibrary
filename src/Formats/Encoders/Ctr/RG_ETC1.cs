@@ -11,11 +11,7 @@ namespace ImageLibrary.Formats.Encoders.Ctr
     /// </summary>
     class RG_ETC1
     {
-        #if WINDOWS
-            private const string DllName = "RG_ETC1";
-        #else
-                private const string DllName = "libRG_ETC1";
-        #endif
+        private const string DllName = "RG_ETC1";
 
         [DllImport(DllName, EntryPoint = "pack_etc1_block_init_c", CallingConvention = CallingConvention.Cdecl)]
         public static extern void pack_etc1_block_init();

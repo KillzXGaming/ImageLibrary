@@ -28,28 +28,21 @@ namespace ImageLibrary
         /// </summary>
         public PICATextureFormat Format { get; set; }
 
-        public PICASwizzleTransformation SwizzleTransformation { get; set; } 
+        /// <summary>
+        /// How the image is stored. Without a transformation the image is the stored rows in order, the first one at the top; with
+        /// <see cref="PICASwizzleTransformation.FlipY"/> it is upside down. <see cref="PICASwizzleTransformation.Rotate90"/> and
+        /// <see cref="PICASwizzleTransformation.Transposed"/> are combined with FlipY: the stored image has the width and height
+        /// swapped and is the image turned a quarter or mirrored on its diagonal.
+        /// </summary>
+        public PICASwizzleTransformation SwizzleTransformation { get; set; }
 
         /// <summary>
         /// The raw texture encoder/decoder
         /// </summary>
         private ImageEncoder _encoder;
 
-        private static int[] FmtBPP = new int[] { 32, 24, 16, 16, 16, 16, 16, 8, 8, 8, 4, 4, 4, 8 };
-
-        private static int[] SwizzleLUT =
+        public ImageFormat3DS(PICATextureFormat format)
         {
-             0,  1,  8,  9,  2,  3, 10, 11,
-            16, 17, 24, 25, 18, 19, 26, 27,
-             4,  5, 12, 13,  6,  7, 14, 15,
-            20, 21, 28, 29, 22, 23, 30, 31,
-            32, 33, 40, 41, 34, 35, 42, 43,
-            48, 49, 56, 57, 50, 51, 58, 59,
-            36, 37, 44, 45, 38, 39, 46, 47,
-            52, 53, 60, 61, 54, 55, 62, 63
-        };
-
-        public ImageFormat3DS(PICATextureFormat format) {
             Format = format;
             _encoder = Encoders[format];
         }
@@ -63,22 +56,97 @@ namespace ImageLibrary
         /// <param name="width"></param>
         /// <param name="height"></param>
         /// <returns></returns>
-        public DecoderOutput Decode(byte[] data, uint width, uint height) {
-            var rgba = TextureConverter3DS.DecodeBuffer(data, (int)width, (int)height, this.Format);
-            if (SwizzleTransformation == PICASwizzleTransformation.FlipY)
-                return new DecoderOutput()
-                {
-                    Data = rgba,
-                    Width = width,
-                    Height = height
-                };
+        public DecoderOutput Decode(byte[] data, uint width, uint height)
+        {
+            // Target width/height from transform swizzle
+            var (storedWidth, storedHeight) = GetTransformedSize((int)width, (int)height);
+            var (textureWidth, textureHeight) = (GetPaddedSize(storedWidth), GetPaddedSize(storedHeight));
 
+            if (data.Length < TextureConverter3DS.CalculateLength(textureWidth, textureHeight, this.Format))
+                (textureWidth, textureHeight) = (storedWidth, storedHeight);
+
+            var texture = TextureConverter3DS.DecodeBuffer(data, textureWidth, textureHeight, this.Format);
+            var stored = Crop(texture, textureWidth, textureHeight, storedWidth, storedHeight);
             return new DecoderOutput()
             {
-                Data = FlipImage(rgba, (int)width, (int)height),
+                Data = TransformToImage(stored, storedWidth, storedHeight),
                 Width = width,
                 Height = height
             };
+        }
+
+        public static int GetPaddedSize(int size)
+        {
+            int padded = 8;
+            while (padded < size)
+                padded <<= 1;
+            return padded;
+        }
+
+        static byte[] Crop(byte[] texture, int textureWidth, int textureHeight, int width, int height)
+        {
+            if (width == textureWidth && height == textureHeight)
+                return texture;
+            var output = new byte[width * height * 4];
+            for (int y = 0; y < height; y++)
+                Buffer.BlockCopy(texture, ((textureHeight - height + y) * textureWidth) * 4, output, y * width * 4, width * 4);
+            return output;
+        }
+
+        static byte[] Pad(byte[] image, int width, int height, int textureWidth, int textureHeight)
+        {
+            if (width == textureWidth && height == textureHeight)
+                return image;
+            var output = new byte[textureWidth * textureHeight * 4];
+            for (int y = 0; y < height; y++)
+                Buffer.BlockCopy(image, y * width * 4, output, ((textureHeight - height + y) * textureWidth) * 4, width * 4);
+            return output;
+        }
+
+        byte[] TransformToImage(byte[] stored, int storedWidth, int storedHeight)
+        {
+            int width = storedWidth, height = storedHeight;
+            if (IsSwapped)
+            {
+                stored = RotateClockwise(stored, storedWidth, storedHeight);
+                (width, height) = (storedHeight, storedWidth);
+            }
+            return IsUpsideDown ? FlipImage(stored, width, height) : stored;
+        }
+
+        byte[] ImageToTransformed(byte[] image, int width, int height)
+        {
+            if (IsUpsideDown)
+                image = FlipImage(image, width, height);
+            return IsSwapped ? RotateCounterClockwise(image, width, height) : image;
+        }
+
+        bool IsSwapped => HasTransform(PICASwizzleTransformation.Rotate90) || 
+            HasTransform(PICASwizzleTransformation.Transposed);
+        bool IsUpsideDown => HasTransform(PICASwizzleTransformation.FlipY)
+            == HasTransform(PICASwizzleTransformation.Rotate90);
+
+        bool HasTransform(PICASwizzleTransformation transform) => (SwizzleTransformation & transform) != 0;
+
+        (int Width, int Height) GetTransformedSize(int width, int height) 
+            => IsSwapped ? (height, width) : (width, height);
+
+        static byte[] RotateCounterClockwise(byte[] data, int width, int height)
+        {
+            var output = new byte[data.Length];
+            for (int y = 0; y < width; y++)
+                for (int x = 0; x < height; x++)
+                    Buffer.BlockCopy(data, ((width - 1 - y) + x * width) * 4, output, (x + y * height) * 4, 4);
+            return output;
+        }
+
+        static byte[] RotateClockwise(byte[] data, int width, int height)
+        {
+            var output = new byte[data.Length];
+            for (int y = 0; y < width; y++)
+                for (int x = 0; x < height; x++)
+                    Buffer.BlockCopy(data, (y + (height - 1 - x) * width) * 4, output, (x + y * height) * 4, 4);
+            return output;
         }
 
         static byte[] FlipImage(byte[] data, int width, int height)
@@ -105,25 +173,6 @@ namespace ImageLibrary
             return Output;
         }
 
-        public static byte[] ConvertAbgraToRgba(byte[] bytes)
-        {
-            if (bytes == null)
-                throw new Exception("Data block returned null.");
-
-            for (int i = 0; i < bytes.Length; i += 4)
-            {
-                var temp = new byte[]
-                {
-                    bytes[i],bytes[i + 1],bytes[i + 2],bytes[i + 3]
-                };
-                bytes[i + 3] = temp[0];
-                bytes[i + 2] = temp[1];
-                bytes[i + 1] = temp[2];
-                bytes[i + 0] = temp[3];
-            }
-            return bytes;
-        }
-
         /// <summary>
         /// Encodes the raw data to rgba8 byte[]
         /// </summary>
@@ -131,9 +180,16 @@ namespace ImageLibrary
         /// <param name="width"></param>
         /// <param name="height"></param>
         /// <returns></returns>
-        public byte[] Encode(byte[] data, uint width, uint height) {
-            var img = Image.LoadPixelData<Rgba32>(data, (int)width, (int)height);
-            return TextureConverter3DS.Encode(img, this.Format);
+        public byte[] Encode(byte[] data, uint width, uint height)
+        {
+            var (storedWidth, storedHeight) = GetTransformedSize((int)width, (int)height);
+            // the 3DS needs textures a power of two in size
+            var (textureWidth, textureHeight) = (GetPaddedSize(storedWidth), GetPaddedSize(storedHeight));
+            var stored = ImageToTransformed(data, (int)width, (int)height);
+            var texture = Pad(stored, storedWidth, storedHeight, textureWidth, textureHeight);
+
+            texture = FlipImage(texture, textureWidth, textureHeight);
+            return TextureConverter3DS.Encode(Image.LoadPixelData<Rgba32>(texture, textureWidth, textureHeight), this.Format);
         }
 
         /// <summary>
@@ -156,23 +212,6 @@ namespace ImageLibrary
         public DdsFile.DXGI_FORMAT GetDDSFormat()
         {
             return DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM;
-
-            switch (this.Format)
-            {
-                case PICATextureFormat.L8:
-                    return DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8_UNORM;
-                case PICATextureFormat.RGBA8:
-                case PICATextureFormat.RGB8:
-                    return DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM;
-                case PICATextureFormat.RGB565:
-                    return DdsFile.DXGI_FORMAT.DXGI_FORMAT_B5G6R5_UNORM;
-                case PICATextureFormat.RGBA5551:
-                    return DdsFile.DXGI_FORMAT.DXGI_FORMAT_B5G5R5A1_UNORM;
-                case PICATextureFormat.LA8:
-                    return DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8_UNORM;
-                default:
-                    return DdsFile.DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM;
-            }
         }
 
         /// <summary>
@@ -259,11 +298,12 @@ namespace ImageLibrary
             return Value != 0 && (Value & (Value - 1)) == 0;
         }
 
-        public int CalculateSize(uint Width, uint Height) {
-            return TextureConverter3DS.CalculateLength((int)Width, (int)Height, this.Format);
+        public int CalculateSize(uint Width, uint Height)
+        {
+            return TextureConverter3DS.CalculateLength(GetPaddedSize((int)Width), GetPaddedSize((int)Height), this.Format);
         }
 
-        public static IEnumerable<PICATextureFormat> GetFormatList() 
+        public static IEnumerable<PICATextureFormat> GetFormatList()
             => Encoders.Keys;
 
         /// <summary>

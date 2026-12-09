@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.HighPerformance;
-using SixLabors.ImageSharp.ColorSpaces;
+﻿using SixLabors.ImageSharp.ColorSpaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,8 +51,6 @@ namespace ImageLibrary.PlatformSwizzle
         /// <returns></returns>
         public virtual byte[] Deswizzle(GenericTextureBase imageInfo, int arrayLevel, int mipLevel)
         {
-            return imageInfo.Data.ToArray();
-
             // Deswizzling between platforms will only get the specified surface/mip levels
             int ofs = 0;
             for (int a = 0; a < imageInfo.ArrayCount; a++)
