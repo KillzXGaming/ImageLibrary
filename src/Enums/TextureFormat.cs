@@ -169,5 +169,7 @@ namespace ImageLibrary
         R4_UNORM,
         RG4_UNORM,
         A1BGR5_UNORM,
+        RGB10A2_SNORM,
+        RGB10A2_SINT,
     }
 }

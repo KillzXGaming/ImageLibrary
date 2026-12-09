@@ -209,6 +209,8 @@ namespace ImageLibrary
             { TextureFormat.RGBA32_UINT, new Rgba(EncoderType.Uint, 32, 32, 32, 32) },
             { TextureFormat.RGBA32_SINT, new Rgba(EncoderType.Int, 32, 32, 32, 32) },
             { TextureFormat.RGB10A2_UINT, new Rgba(EncoderType.Uint, 10, 10, 10, 2) },
+            { TextureFormat.RGB10A2_SNORM, new Rgba(EncoderType.Snorm, 10, 10, 10, 2) },
+            { TextureFormat.RGB10A2_SINT, new Rgba(EncoderType.Int, 10, 10, 10, 2) },
 
             { TextureFormat.RGBA4_UNORM,   new Rgba(EncoderType.Unorm, 4, 4, 4, 4) },
             { TextureFormat.R4_UNORM,      new Rgba(EncoderType.Unorm, 4) },
