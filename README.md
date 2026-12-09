@@ -7,6 +7,7 @@ WIP image processing library. Codebase likely to make changes during development
 - [image_dds](https://github.com/ScanMountGoat/image_dds) [MIT license](https://github.com/ScanMountGoat/image_dds/blob/main/LICENSE)
 - [BCnEncoder.Net](https://github.com/Nominom/BCnEncoder.NET)
 - [Astc-Encoder-csharp](https://github.com/Ash39/Astc-Encoder-csharp/tree/2638331143a786f9e3a9e1e7916639d39877cfde) [license](https://github.com/Ash39/Astc-Encoder-csharp/blob/2638331143a786f9e3a9e1e7916639d39877cfde/LICENSE)
+- [BrawlCrate](https://github.com/soopercool101/BrawlCrate) [License](https://github.com/soopercool101/BrawlCrate?tab=LGPL-3.0-1-ov-file) for reference of the palette encoding median cut method.
 
 ## Usage
 
