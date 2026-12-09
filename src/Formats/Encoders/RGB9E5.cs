@@ -68,11 +68,11 @@ namespace ImageLibrary.Formats.Encoders
 
                 int e;
                 float scale = Frexp(maxRGB, out e); // maxRGB = scale * 2^e, scale in [0.5, 1)
-                e = e + 24;
-                if (e < 0) e = 0;
-                if (e > 31) e = 31;
+                e = Math.Clamp(e + 15, 0, 31);
 
                 float denom = MathF.Pow(2f, e - 24);
+                if (e < 31 && MathF.Round(maxRGB / denom) > 0x1FF)
+                    denom = MathF.Pow(2f, ++e - 24);
                 ushort ri = (ushort)MathF.Round(r / denom);
                 ushort gi = (ushort)MathF.Round(g / denom);
                 ushort bi = (ushort)MathF.Round(b / denom);

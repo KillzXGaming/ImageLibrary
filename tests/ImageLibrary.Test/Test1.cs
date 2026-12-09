@@ -1,5 +1,4 @@
 ﻿using ImageLibrary.Formats.Encoders.Gcn;
-using Microsoft.CodeCoverage.Core.Reports.Coverage;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
