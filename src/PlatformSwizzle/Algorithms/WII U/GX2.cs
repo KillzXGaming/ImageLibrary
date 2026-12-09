@@ -522,7 +522,6 @@ namespace ImageLibrary.WiiU
                 byte[] SwizzledData = new byte[0];
                 if (Depth > 1)
                 {
-                    // Swizzle per depth slice
                     uint sliceSizeLinear = result.Item2; 
                     List<byte> allSlicesSwizzled = new List<byte>();
                     for (uint sl = 0; sl < Depth; sl++)
@@ -938,16 +937,16 @@ namespace ImageLibrary.WiiU
         public static byte[] deswizzle(uint width, uint height, uint depth, uint height_, uint format_, uint aa, uint use, uint tileMode, uint swizzle_,
              uint pitch, uint bpp, uint slice, uint sample, byte[] data)
         {
-            return swizzleSurf(width, height, depth, format_, aa, use, tileMode, swizzle_, pitch, bpp, slice, sample, data, 0);
+            return swizzleSurf(width, height, depth, format_, aa, use, tileMode, swizzle_, pitch, bpp, slice, sample, data, 0, height_);
         }
         public static byte[] swizzle(uint width, uint height, uint depth, uint height_, uint format_, uint aa, uint use, uint tileMode, uint swizzle_,
      uint pitch, uint bpp, uint slice, uint sample, byte[] data)
         {
-            return swizzleSurf(width, height, depth, format_, aa, use, tileMode, swizzle_, pitch, bpp, slice, sample, data, 1);
+            return swizzleSurf(width, height, depth, format_, aa, use, tileMode, swizzle_, pitch, bpp, slice, sample, data, 1, height_);
         }
 
         private static byte[] swizzleSurf(uint width, uint height, uint depth, uint format, uint aa, uint use, uint tileMode, uint swizzle_,
-                uint pitch, uint bitsPerPixel, uint slice, uint sample, byte[] data, int swizzle)
+                uint pitch, uint bitsPerPixel, uint slice, uint sample, byte[] data, int swizzle, uint alignedHeight = 0)
         {
             uint bytesPerPixel = bitsPerPixel / 8;
             byte[] result = new byte[data.Length];
@@ -960,6 +959,9 @@ namespace ImageLibrary.WiiU
                 width = (width + 3) / 4;
                 height = (height + 3) / 4;
             }
+
+            // slices are addressed with the aligned surface height
+            uint addrHeight = alignedHeight != 0 ? alignedHeight : height;
 
             pipeSwizzle = (swizzle_ >> 8) & 1;
             bankSwizzle = (swizzle_ >> 9) & 3;
@@ -980,15 +982,15 @@ namespace ImageLibrary.WiiU
                 {
                     if (tileMode == 0 || tileMode == 1)
                     {
-                        pos = computeSurfaceAddrFromCoordLinear((uint)x, (uint)y, slice, sample, bytesPerPixel, pitch, height, depth);
+                        pos = computeSurfaceAddrFromCoordLinear((uint)x, (uint)y, slice, sample, bytesPerPixel, pitch, addrHeight, depth);
                     }
                     else if (tileMode == 2 || tileMode == 3)
                     {
-                        pos = computeSurfaceAddrFromCoordMicroTiled((uint)x, (uint)y, slice, bitsPerPixel, pitch, height, (AddrTileMode)tileMode, IsDepth);
+                        pos = computeSurfaceAddrFromCoordMicroTiled((uint)x, (uint)y, slice, bitsPerPixel, pitch, addrHeight, (AddrTileMode)tileMode, IsDepth);
                     }
                     else
                     {
-                        pos = computeSurfaceAddrFromCoordMacroTiled((uint)x, (uint)y, slice, sample, bitsPerPixel, pitch, height, numSamples, (AddrTileMode)tileMode, IsDepth, pipeSwizzle, bankSwizzle);
+                        pos = computeSurfaceAddrFromCoordMacroTiled((uint)x, (uint)y, slice, sample, bitsPerPixel, pitch, addrHeight, numSamples, (AddrTileMode)tileMode, IsDepth, pipeSwizzle, bankSwizzle);
                     }
 
 

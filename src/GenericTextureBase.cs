@@ -275,7 +275,7 @@ namespace ImageLibrary
         // Converts the format to one that is supported.
         private void ImportConverted(GenericTextureBase source, ImportSettings settings)
         {
-            settings ??= new ImportSettings  { 
+            settings ??= new ImportSettings {
                 MipCount = (int)Math.Max(1, Math.Min(MipCount, ImageFormat.CalculateMipCount(source.Width, source.Height)))
             };
             Import(source.ToImage(), settings);
@@ -296,6 +296,7 @@ namespace ImageLibrary
             this.Depth = 1;
             this.ArrayCount = 1;
             this.MipCount = (uint)settings.MipCount;
+            (this.PlatformSwizzle as PlatformSwizzleWiiU)?.UpdateFormat(this.ImageFormat);
 
             // Toggle for generating the highest valid mip count based on image format.
             if (settings.AutomateMipmaps)
@@ -368,7 +369,7 @@ namespace ImageLibrary
                 slice.Encoded = this.ImageFormat.Encode(image.GetSourceInBytes(), mip_width, mip_height);
             }
             // Finally inject into the slice of swizzle or unswizzled data
-            this.PlatformSwizzle.SwizzleSlices(this, slices);
+            this.Data = this.PlatformSwizzle.SwizzleSlices(this, slices);
         }
 
 
