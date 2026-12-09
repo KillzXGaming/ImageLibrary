@@ -307,6 +307,9 @@ namespace FontLibrary.Textures
 
             int OOffs = 0;
 
+            // RG_ETC1 (native) when it loads, otherwise the C# encoder (lower quality)
+            if ((Format == PICATextureFormat.ETC1 || Format == PICATextureFormat.ETC1A4) && !RG_ETC1.IsAvailable)
+                return Etc1CSharp.ETC1_Encode(Input, Img.Width, Img.Height, Format);
             if (Format == PICATextureFormat.ETC1)
                 return RG_ETC1.encodeETC(Img);  
             else if (Format == PICATextureFormat.ETC1A4)
@@ -466,6 +469,7 @@ namespace FontLibrary.Textures
 
         public static int CalculateLength(int Width, int Height, PICATextureFormat Format)
         {
+            // the exact size: images of the games are not padded (an 8x8 L4 image is 32 bytes)
             return (Width * Height * FmtBPP[(int)Format]) / 8;
         }
 

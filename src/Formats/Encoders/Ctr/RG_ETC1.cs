@@ -29,6 +29,23 @@ namespace ImageLibrary.Formats.Encoders.Ctr
             high = 2
         }
 
+        public static bool IsAvailable => _isAvailable.Value;
+
+        private static readonly Lazy<bool> _isAvailable = new(() =>
+        {
+            // Check if we can use RG ETC1
+            try
+            {
+                pack_etc1_block_init();
+                return true;
+            }
+            catch (Exception ex) 
+            {
+                Console.WriteLine($"RG_ETC1 is not available ({ex.Message}), using the C# ETC1 encoder");
+                return false;
+            }
+        });
+
         public static byte[] encodeETC(Image<Rgba32> b, ETC1_Quality quality = ETC1_Quality.high, bool dither = false)
         {
             int width = b.Width;
