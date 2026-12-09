@@ -1,0 +1,13 @@
+<Project>
+
+  <Target Name="CopyCodecs" AfterTargets="Build">
+    <ItemGroup>
+      <_CodecProject Include="@(ProjectReference)" Condition="'%(ProjectReference.Codec)' == 'true'" />
+    </ItemGroup>
+    <MSBuild Projects="@(_CodecProject)" Targets="GetCodecFiles" Properties="Configuration=$(Configuration)" Condition="'@(_CodecProject)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_CodecFile" />
+    </MSBuild>
+    <Copy SourceFiles="@(_CodecFile)" DestinationFiles="@(_CodecFile->'$(OutDir)codecs\%(TargetPath)')" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

@@ -64,7 +64,7 @@ namespace ImageLibrary.Formats.Encoders
         public byte[] EncodeFloats(float[] data, uint width, uint height)
         {
             byte[] output = new byte[CalculateSize(width, height)];
-            var dstFloats = MemoryMarshal.Cast<byte, float>(output);
+            var dstFloats = MemoryMarshal.Cast<byte, float>(output.AsSpan());
 
             var channelCount = (int)GetChannelCount(this.Channels);
 

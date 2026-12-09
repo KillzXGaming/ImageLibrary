@@ -1,11 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <PackageId>Toolbox.ImageLibrary</PackageId>
+    <Description>Image encoding, decoding and swizzling for console texture formats (Switch, Wii U, 3DS, DS, GameCube/Wii and PC).</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +29,9 @@
       <Reference Include="BCnEncoder">
         <HintPath>..\external\BCnEncoder.dll</HintPath>
       </Reference>
+      <None Include="..\external\BCnEncoder.dll" Pack="true" PackagePath="lib\$(TargetFramework)" Visible="false" />
+      <None Include="..\external\BCnEncoder.xml" Pack="true" PackagePath="lib\$(TargetFramework)" Visible="false" Condition="Exists('..\external\BCnEncoder.xml')" />
+      <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
     </ItemGroup>
     <ItemGroup>
       <EmbeddedResource Include="Externals\*.dll;Externals\*.so" LogicalName="native/%(Filename)%(Extension)" />

@@ -1,18 +1,44 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackageId>Toolbox.ImageLibrary.AstcEnc</PackageId>
+    <Description>ASTC encoding and decoding for Toolbox.ImageLibrary using Arm's astcenc. Installs into a codecs folder that ImageLibrary loads automatically.</Description>
+    <PackageTags>$(PackageTags);astcenc</PackageTags>
+    <IncludeSymbols>false</IncludeSymbols>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackCodecFiles</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AstcEncoderCSharp" Version="5.5.0" />
+    <PackageReference Include="AstcEncoderCSharp" Version="5.5.0" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\libraries\ImageLibrary\src\ImageLibrary.csproj" Private="false" />
+    <ProjectReference Include="..\src\ImageLibrary.csproj" Private="false" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Include="build\Toolbox.ImageLibrary.AstcEnc.targets" Pack="true" PackagePath="build;buildTransitive" />
+  </ItemGroup>
+
+  <Target Name="GetCodecFiles" DependsOnTargets="ResolveReferences" Returns="@(CodecFile)">
+    <ItemGroup>
+      <CodecFile Include="$(TargetPath)" TargetPath="$(TargetFileName)" />
+      <CodecFile Include="$(TargetDir)$(TargetName).pdb" TargetPath="$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+      <CodecFile Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' == 'AstcEncoderCSharp' And ('%(ReferenceCopyLocalPaths.DestinationSubDirectory)' == '' Or $([System.String]::Copy('%(Filename)').Contains('-shared')))" TargetPath="%(ReferenceCopyLocalPaths.DestinationSubDirectory)%(Filename)%(Extension)" />
+      <CodecFile Remove="@(CodecFile)" Condition="'%(Extension)' == '.lib' Or '%(Extension)' == '.xml'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="PackCodecFiles" DependsOnTargets="GetCodecFiles">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(CodecFile)" PackagePath="codecs/$([System.IO.Path]::GetDirectoryName('%(CodecFile.TargetPath)'))" />
+    </ItemGroup>
+  </Target>
 
 </Project>

@@ -58,7 +58,7 @@ namespace ImageLibrary.Formats.Encoders
         {
             uint pixelCount = width * height;
             byte[] output = new byte[CalculateSize(width, height)];
-            var dst = MemoryMarshal.Cast<byte, uint>(output);
+            var dst = MemoryMarshal.Cast<byte, uint>(output.AsSpan());
 
             for (int i = 0; i < pixelCount; i++)
             {

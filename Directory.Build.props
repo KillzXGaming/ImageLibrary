@@ -1,0 +1,22 @@
+<Project>
+
+  <PropertyGroup>
+    <Version>1.0.0-preview.1</Version>
+    <Authors>KillzXGaming</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/KillzXGaming/ImageLibrary</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/KillzXGaming/ImageLibrary</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>texture;image;dds;bcn;astc;etc1;swizzle;switch;wiiu;3ds;nds;gamecube</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

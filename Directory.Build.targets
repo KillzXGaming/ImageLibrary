@@ -1,0 +1,9 @@
+<Project>
+
+  <ItemGroup>
+    <ProjectReference Update="$(MSBuildThisFileDirectory)codecs\**\*.csproj" ReferenceOutputAssembly="false" Codec="true" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)codecs\Codecs.targets" />
+
+</Project>
