@@ -63,6 +63,82 @@ namespace ImageLibrary.Test
         
        
         [TestMethod]
+        [DataRow(TextureFormat.R8_UNORM, "R", 0)]
+        [DataRow(TextureFormat.R8_SNORM, "R", 1)]
+        [DataRow(TextureFormat.R8_UINT, "R", 0)]
+        [DataRow(TextureFormat.R8_SINT, "R", 0)]
+        [DataRow(TextureFormat.RG8_UNORM, "RG", 0)]
+        [DataRow(TextureFormat.RG8_SNORM, "RG", 1)]
+        [DataRow(TextureFormat.RG8_UINT, "RG", 0)]
+        [DataRow(TextureFormat.RG8_SINT, "RG", 0)]
+        [DataRow(TextureFormat.RGBA8_UNORM, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA8_SRGB, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA8_SNORM, "RGBA", 1)]
+        [DataRow(TextureFormat.RGBA8_UINT, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA8_SINT, "RGBA", 0)]
+        [DataRow(TextureFormat.BGRA8_UNORM, "RGBA", 0)]
+        [DataRow(TextureFormat.BGRA8_SRGB, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA4_UNORM, "RGBA", 17)]
+        [DataRow(TextureFormat.RGB5A1_UNORM, "RGBA", 8)]
+        [DataRow(TextureFormat.BGR5A1_UNORM, "RGBA", 8)]
+        [DataRow(TextureFormat.A1BGR5_UNORM, "RGBA", 8)]
+        [DataRow(TextureFormat.RGB565_UNORM, "RGB", 8)]
+        [DataRow(TextureFormat.BGR565_UNORM, "RGB", 8)]
+        [DataRow(TextureFormat.RGBB10A2_UNORM, "RGB", 1)]
+        [DataRow(TextureFormat.RGB10A2_UINT, "RGB", 0)]
+        [DataRow(TextureFormat.RG11B10_FLOAT, "RGB", 8)]
+        [DataRow(TextureFormat.RGB9E5_SHAREDEXP, "RGB", 2)]
+        [DataRow(TextureFormat.R16_UNORM, "R", 0)]
+        [DataRow(TextureFormat.R16_SNORM, "R", 1)]
+        [DataRow(TextureFormat.R16_UINT, "R", 0)]
+        [DataRow(TextureFormat.R16_SINT, "R", 0)]
+        [DataRow(TextureFormat.R16_FLOAT, "R", 1)]
+        [DataRow(TextureFormat.RG16_UNORM, "RG", 0)]
+        [DataRow(TextureFormat.RG16_SNORM, "RG", 1)]
+        [DataRow(TextureFormat.RG16_UINT, "RG", 0)]
+        [DataRow(TextureFormat.RG16_SINT, "RG", 0)]
+        [DataRow(TextureFormat.RG16_FLOAT, "RG", 1)]
+        [DataRow(TextureFormat.RGBA16_UNORM, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA16_SNORM, "RGBA", 1)]
+        [DataRow(TextureFormat.RGBA16_UINT, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA16_SINT, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA16_FLOAT, "RGBA", 1)]
+        [DataRow(TextureFormat.R32_UINT, "R", 0)]
+        [DataRow(TextureFormat.R32_SINT, "R", 0)]
+        [DataRow(TextureFormat.R32_FLOAT, "R", 0)]
+        [DataRow(TextureFormat.RG32_UINT, "RG", 0)]
+        [DataRow(TextureFormat.RG32_SINT, "RG", 0)]
+        [DataRow(TextureFormat.RG32_FLOAT, "RG", 0)]
+        [DataRow(TextureFormat.RGB32_UINT, "RGB", 0)]
+        [DataRow(TextureFormat.RGB32_SINT, "RGB", 0)]
+        [DataRow(TextureFormat.RGB32_FLOAT, "RGB", 0)]
+        [DataRow(TextureFormat.RGBA32_UINT, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA32_SINT, "RGBA", 0)]
+        [DataRow(TextureFormat.RGBA32_FLOAT, "RGBA", 0)]
+        [DataRow(TextureFormat.D16_UNORM, "R", 0)]
+        [DataRow(TextureFormat.D24_UNORM_S8_UINT, "RG", 0)]
+        [DataRow(TextureFormat.D32_FLOAT, "R", 0)]
+        [DataRow(TextureFormat.D32_FLOAT_S8X24_UINT, "RG", 0)]
+        public void TestEncodeRGBA(TextureFormat format, string channels, int tolerance)
+        {
+            using var image = Image.Load<Rgba32>(IMG_FILE);
+            Directory.CreateDirectory(OUTPUT_FOLDER);
+
+            var imageFormat = new ImageFormat(format);
+            uint width = (uint)image.Width;
+            uint height = (uint)image.Height;
+            byte[] source = image.GetSourceInBytes();
+            byte[] decoded = imageFormat.Decode(imageFormat.Encode(source, width, height), width, height).Data;
+
+            // Todo tolerance test
+
+            GenericTextureBase textureBase = new();
+            textureBase.ImageFormat = imageFormat;
+            textureBase.Import(image);
+            textureBase.Export(Path.Combine(OUTPUT_FOLDER, $"RGBA_{format}.png"));
+        }
+
+        [TestMethod]
         [DataRow(TextureFormat.ASTC_4x4_UNORM)]
         [DataRow(TextureFormat.ASTC_5x4_UNORM)]
         [DataRow(TextureFormat.ASTC_5x5_UNORM)]
