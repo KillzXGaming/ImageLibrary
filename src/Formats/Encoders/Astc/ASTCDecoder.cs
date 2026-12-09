@@ -121,7 +121,8 @@ namespace Ryujinx.Graphics.Gal.Texture
 
             if (TexelParams.Error)
             {
-                throw new Exception("Invalid block mode");
+                Array.Clear(OutputBuffer, 0, BlockWidth * BlockHeight);
+                return false;
             }
 
             //  Console.WriteLine($"BlockWidth {BlockWidth} {BlockHeight} BlockHeight");

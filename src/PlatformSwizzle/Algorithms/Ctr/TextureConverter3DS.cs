@@ -466,14 +466,7 @@ namespace FontLibrary.Textures
 
         public static int CalculateLength(int Width, int Height, PICATextureFormat Format)
         {
-            int Length = (Width * Height * FmtBPP[(int)Format]) / 8;
-
-            if ((Length & 0x7f) != 0)
-            {
-                Length = (Length & ~0x7f) + 0x80;
-            }
-
-            return Length;
+            return (Width * Height * FmtBPP[(int)Format]) / 8;
         }
 
         // Convert helpers from Citra Emulator (citra/src/common/color.h)

@@ -72,7 +72,13 @@ namespace ImageLibrary.Formats.Encoders
                     case BcnFormats.BC7: format = ImageDds.ImageFormat.BC7RgbaUnorm; break;
                 }
                 if (format != ImageDds.ImageFormat.Rgba8Unorm)
-                    return ImageDds.Decode(input, width, height, format);
+                {
+                    try { return ImageDds.Decode(input, width, height, format); }
+                    catch (Exception ex) when (ex is DllNotFoundException || ex is EntryPointNotFoundException || ex is BadImageFormatException)
+                    {
+                        Console.WriteLine($"[Bcn] image_dds: {ex.Message}");
+                    }
+                }
             }
 
             BcDecoder decoder = new BcDecoder();
@@ -155,7 +161,7 @@ namespace ImageLibrary.Formats.Encoders
         public byte[] Encode(byte[] input, uint width, uint height)
         {
             // Image dds library encoders faster, but only supported on selected platforms
-            if (ImageDds.IsSupported())
+            if (ImageDds.IsSupported() && !IsAlpha)
             {
                 var quality = (ImageDds.Quality)QualityLevel;
                 ImageDds.ImageFormat format = ImageDds.ImageFormat.Rgba8Unorm;
@@ -180,6 +186,7 @@ namespace ImageLibrary.Formats.Encoders
             encoder.OutputOptions.GenerateMipMaps = false;
             encoder.OutputOptions.Format = CompressionFormat.Bc1;
             encoder.OutputOptions.Quality = CompressionQuality.Fast;
+            encoder.OutputOptions.DdsBc1WriteAlphaFlag = true;
 
             //BC5 RRRG
             if (Format == BcnFormats.BC5 && IsAlpha)

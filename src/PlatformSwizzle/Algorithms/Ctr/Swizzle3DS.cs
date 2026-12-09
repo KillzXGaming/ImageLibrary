@@ -259,6 +259,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Ctr
         }
     }
 
+    [Flags]
     public enum PICASwizzleTransformation : byte
     {
         None,

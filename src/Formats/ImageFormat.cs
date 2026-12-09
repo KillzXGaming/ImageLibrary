@@ -188,6 +188,7 @@ namespace ImageLibrary
             { TextureFormat.RG8_UNORM,   new Rgba(EncoderType.Unorm, 8, 8) },
             { TextureFormat.A8_UNORM,    new A8() },
             { TextureFormat.R8_UNORM,    new L8() },
+            { TextureFormat.R16_UINT,    new Rgba( EncoderType.Uint, 16) },
 
             { TextureFormat.RGBA4_UNORM,   new Rgba(EncoderType.Unorm, 4, 4, 4, 4) },
             { TextureFormat.R4_UNORM,      new Rgba(EncoderType.Unorm, 4) },
