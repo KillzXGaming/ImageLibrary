@@ -1,6 +1,7 @@
 ﻿using BCnEncoder.Decoder;
 using BCnEncoder.Encoder;
 using BCnEncoder.Shared;
+using CommunityToolkit.HighPerformance;
 using ImageLibrary.Interfaces;
 using SixLabors.ImageSharp.Formats.Bmp;
 using System;
@@ -67,7 +68,6 @@ namespace ImageLibrary.Formats.Encoders
                     case BcnFormats.BC4: format = ImageDds.ImageFormat.BC4RUnorm; break;
                     case BcnFormats.BC5: format = ImageDds.ImageFormat.BC5RgUnorm; break;
                     case BcnFormats.BC6: format = ImageDds.ImageFormat.BC6hRgbUfloat; break;
-                    case BcnFormats.BC6S: format = ImageDds.ImageFormat.BC6hRgbSfloat; break;
                     case BcnFormats.BC7: format = ImageDds.ImageFormat.BC7RgbaUnorm; break;
                 }
                 if (format != ImageDds.ImageFormat.Rgba8Unorm)
@@ -171,12 +171,14 @@ namespace ImageLibrary.Formats.Encoders
                     case BcnFormats.BC4: format = ImageDds.ImageFormat.BC4RUnorm; break;
                     case BcnFormats.BC5: format = ImageDds.ImageFormat.BC5RgUnorm; break;
                     case BcnFormats.BC6: format = ImageDds.ImageFormat.BC6hRgbUfloat; break;
-                    case BcnFormats.BC6S: format = ImageDds.ImageFormat.BC6hRgbSfloat; break;
                     case BcnFormats.BC7: format = ImageDds.ImageFormat.BC7RgbaUnorm; break;
                 }
                 if (format != ImageDds.ImageFormat.Rgba8Unorm)
                     return ImageDds.Encode(input, width, height, format, quality);
             }
+
+            if (Format == BcnFormats.BC6 || Format == BcnFormats.BC6S)
+                return EncodeBc6(input, width, height);
 
             var size = CalculateSize(width, height);
 
@@ -207,7 +209,6 @@ namespace ImageLibrary.Formats.Encoders
                 case BcnFormats.BC4S: encoder.OutputOptions.Format = CompressionFormat.Bc4S; break;
                 case BcnFormats.BC5: encoder.OutputOptions.Format = CompressionFormat.Bc5; break;
                 case BcnFormats.BC5S: encoder.OutputOptions.Format = CompressionFormat.Bc5S; break;
-                case BcnFormats.BC6: encoder.OutputOptions.Format = CompressionFormat.Bc6S; break;
                 case BcnFormats.BC7: encoder.OutputOptions.Format = CompressionFormat.Bc7; break;
             }
 
@@ -223,6 +224,19 @@ namespace ImageLibrary.Formats.Encoders
                 return encoded;
             }
             return encoded;
+        }
+
+        private byte[] EncodeBc6(byte[] input, uint width, uint height)
+        {
+            var colors = new ColorRgbFloat[width * height];
+            for (int i = 0; i < colors.Length; i++)
+                colors[i] = new ColorRgbFloat(input[i * 4] / 255f, input[i * 4 + 1] / 255f, input[i * 4 + 2] / 255f);
+
+            var encoder = new BcEncoder();
+            encoder.OutputOptions.GenerateMipMaps = false;
+            encoder.OutputOptions.Quality = CompressionQuality.Fast;
+            encoder.OutputOptions.Format = Format == BcnFormats.BC6S ? CompressionFormat.Bc6S : CompressionFormat.Bc6U;
+            return encoder.EncodeToRawBytesHdr(new ReadOnlyMemory2D<ColorRgbFloat>(colors, (int)height, (int)width))[0];
         }
 
         public override string ToString() => $"{this.Format}_{this.EncoderType}";
