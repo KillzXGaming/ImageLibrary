@@ -17,10 +17,9 @@ It installs into a `codecs` folder.
 
 ## Native libraries
 - image_dds (BCn), 
-- tegra_swizzle (Switch) 
 - rg_etc1 (ETC1) 
 
-Embedded in ImageLibrary.dll for Windows x64/x86 and Linux x64. 
+Embedded in ImageLibrary.dll for Windows x64 and Linux x64. 
 These improve the encoding speed but are optional. The library has fallbacks if not supported.
 Plan to include Mac dylib.
 
@@ -106,7 +105,7 @@ Supports GX2 tiling, with mipmaps, arrays and cubemaps. 3D types not tested yet.
 | C4, C8, C14X2 | ✅ | ✅ | IA8, RGB565 or RGB5A3 palettes |
 
 ## Libraries/Code used
-- [tegra_swizzle](https://github.com/KillzXGaming/tegra_swizzle) [MIT license](https://github.com/ScanMountGoat/tegra_swizzle/blob/main/LICENSE)
+- [tegra_swizzle](https://github.com/ScanMountGoat/tegra_swizzle) [MIT license](https://github.com/ScanMountGoat/tegra_swizzle/blob/main/LICENSE) ported to C# for the Switch swizzle.
 - [ImageSharp](https://github.com/SixLabors/ImageSharp)
 - [image_dds](https://github.com/ScanMountGoat/image_dds) [MIT license](https://github.com/ScanMountGoat/image_dds/blob/main/LICENSE)
 - [BCnEncoder.Net](https://github.com/Nominom/BCnEncoder.NET)

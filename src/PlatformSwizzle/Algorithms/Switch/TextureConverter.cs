@@ -22,9 +22,9 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
             var mip_height = Math.Max(DIV_ROUND_UP(height >> mip, (uint)dims.height), 1);
             var mip_depth = Math.Max(DIV_ROUND_UP(depth >> mip, (uint)dims.depth), 1);
 
-            var mip_block_height = tegra_swizzle_native_x64.MipBlockHeight(mip_height, block_height_mip0);
+            var mip_block_height = MipBlockHeight(mip_height, block_height_mip0);
 
-            var swizzled_size = tegra_swizzle_native_x64.SwizzleSurfaceMipSize(mip_width, mip_height, depth, mip_block_height, bytes_per_pixel);
+            var swizzled_size = TegraSwizzle.SwizzledMipSize(mip_width, mip_height, depth, mip_block_height, bytes_per_pixel);
             return (uint)swizzled_size;
         }
 
@@ -77,7 +77,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
                     var mip_width = Math.Max(width >> mip, 1);
                     var mip_height = Math.Max(height >> mip, 1);
                     var mip_depth = Math.Max(depth >> mip, 1);
-                    var mip_block_height = tegra_swizzle_native_x64.MipBlockHeight(mip_height, blockHeightMip0);
+                    var mip_block_height = MipBlockHeight(mip_height, blockHeightMip0);
                     var size = GetSwizzleSurfaceSizeMip(mip, width, height, depth, ((uint)dims.width, (uint)dims.height, (uint)dims.depth), bpp);
 
                     var surface = surfaces.FirstOrDefault(x => x.Array == a && x.Mip == mip);
@@ -113,6 +113,9 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
 
             //Expand data to the expected swizzle data if necessary
             //A few cases like .txtg does this when no alignment is used
+            if ((int)sw_size != data.Length)
+                Debug.WriteLine($"[Switch deswizzle] expected {sw_size} swizzled bytes for block height {blockHeightMip0} but data is {data.Length} bytes. Wrong block height?");
+
             if ((int)sw_size > data.Length)
             {
                 var expanded = new byte[sw_size];
@@ -142,47 +145,19 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
             return output;
         }
 
-        private static unsafe void DeswizzleSurface(uint width, uint height, uint depth, uint array_count, uint mip_count,
-            uint bpp, byte[] data, BlockDimX64 blockDims, uint blockHeightMip0, byte[] output, bool is_orin)
-        {
-            fixed (byte* dataPtr = data)
-            {
-                fixed (byte* outputPtr = output)
-                {
-                    if (Environment.Is64BitProcess)
-                        tegra_swizzle_native_x64.DeswizzleSurface(width, height, depth, dataPtr,
-                            (ulong)data.Length, outputPtr, (ulong)output.Length, blockDims, blockHeightMip0, bpp, mip_count, array_count, is_orin);
-                    else
-                        tegra_swizzle_native_x86.DeswizzleSurface(width, height, depth, dataPtr,
-                            (uint)data.Length, outputPtr, (uint)output.Length, blockDims, blockHeightMip0, bpp, mip_count, array_count, is_orin);
-                }
-            }
-        }
+        private static uint MipBlockHeight(uint mipHeight, uint blockHeightMip0)
+            => TegraSwizzle.MipBlockHeight(mipHeight, blockHeightMip0);
 
-        private static unsafe void SwizzleSurface(uint width, uint height, uint depth, uint array_count, uint mip_count,
+        private static void DeswizzleSurface(uint width, uint height, uint depth, uint array_count, uint mip_count,
             uint bpp, byte[] data, BlockDimX64 blockDims, uint blockHeightMip0, byte[] output, bool is_orin)
-        {
-            fixed (byte* dataPtr = data)
-            {
-                fixed (byte* outputPtr = output)
-                {
-                    if (Environment.Is64BitProcess)
-                        tegra_swizzle_native_x64.SwizzleSurface(width, height, depth, dataPtr,
-                            (ulong)data.Length, outputPtr, (ulong)output.Length, blockDims, blockHeightMip0, bpp, mip_count, array_count, is_orin);
-                    else
-                        tegra_swizzle_native_x86.SwizzleSurface(width, height, depth, dataPtr,
-                            (uint)data.Length, outputPtr, (uint)output.Length, blockDims, blockHeightMip0, bpp, mip_count, array_count, is_orin);
-                }
-            }
-        }
+            => TegraSwizzle.DeswizzleSurface(width, height, depth, data, output, blockDims, blockHeightMip0, bpp, mip_count, array_count, is_orin);
+
+        private static void SwizzleSurface(uint width, uint height, uint depth, uint array_count, uint mip_count,
+            uint bpp, byte[] data, BlockDimX64 blockDims, uint blockHeightMip0, byte[] output, bool is_orin)
+            => TegraSwizzle.SwizzleSurface(width, height, depth, data, output, blockDims, blockHeightMip0, bpp, mip_count, array_count, is_orin);
 
         public static uint GetBlockHeight(uint heightInBytes)
-        {
-            if (Environment.Is64BitProcess)
-                return (uint)tegra_swizzle_native_x64.BlockHeightMip0(heightInBytes);
-            else
-                return tegra_swizzle_native_x86.BlockHeightMip0(heightInBytes);
-        }
+            => TegraSwizzle.BlockHeightMip0(heightInBytes);
 
         public static uint GetBlockHeightLog(uint height, uint blkHeight)
         {
@@ -192,21 +167,11 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
 
         public static uint GetDeswizzleSurfaceSize(uint width, uint height, uint depth,
             uint array_count, uint mip_count, BlockDimX64 blockDims, uint bpp)
-        {
-            if (Environment.Is64BitProcess)
-                return (uint)tegra_swizzle_native_x64.DeswizzleSurfaceSize(width, height, depth, blockDims, bpp, mip_count, array_count);
-            else
-                return (uint)tegra_swizzle_native_x86.DeswizzleSurfaceSize(width, height, depth, blockDims, bpp, mip_count, array_count);
-        }
+            => (uint)TegraSwizzle.DeswizzledSurfaceSize(width, height, depth, blockDims, bpp, mip_count, array_count);
 
         public static uint GetSwizzleSurfaceSize(uint width, uint height, uint depth,
             uint array_count, uint mip_count, BlockDimX64 blockDims, uint blockHeightMip0, uint bpp)
-        {
-            if (Environment.Is64BitProcess)
-                return (uint)tegra_swizzle_native_x64.SwizzleSurfaceSize(width, height, depth, blockDims, blockHeightMip0, bpp, mip_count, array_count);
-            else
-                return (uint)tegra_swizzle_native_x86.SwizzleSurfaceSize(width, height, depth, blockDims, blockHeightMip0, bpp, mip_count, array_count);
-        }
+            => (uint)TegraSwizzle.SwizzledSurfaceSize(width, height, depth, blockDims, blockHeightMip0, bpp, mip_count, array_count);
 
         public static uint DIV_ROUND_UP(uint n, uint d)
         {

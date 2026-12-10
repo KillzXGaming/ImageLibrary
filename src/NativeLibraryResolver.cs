@@ -8,7 +8,7 @@ using System.Security.Cryptography;
 namespace ImageLibrary
 {
     /// <summary>
-    /// Loads the native libraries of ImageLibrary (image_dds, tegra_swizzle, RG_ETC1) from copies embedded in the assembly.
+    /// Loads the native libraries of ImageLibrary (image_dds, RG_ETC1) from copies embedded in the assembly.
     /// </summary>
     internal static class NativeLibraryResolver
     {
@@ -53,8 +53,6 @@ namespace ImageLibrary
                 return name switch
                 {
                     "image_dds" when arch == Architecture.X64 => "image_dds.dll",
-                    "tegra_swizzle_x64" or "libtegra_swizzle" when arch == Architecture.X64 => "tegra_swizzle_x64.dll",
-                    "tegra_swizzle_x86" when arch == Architecture.X86 => "tegra_swizzle_x86.dll",
                     "RG_ETC1" when arch == Architecture.X64 => "RG_ETC1.dll",
                     _ => null,
                 };
@@ -64,7 +62,6 @@ namespace ImageLibrary
                 return name switch
                 {
                     "image_dds" or "libimage_dds" => "libimage_dds.so",
-                    "tegra_swizzle_x64" or "tegra_swizzle_x86" or "libtegra_swizzle" => "libtegra_swizzle.so",
                     "RG_ETC1" or "libRG_ETC1" => "libRG_ETC1.so",
                     _ => null,
                 };
