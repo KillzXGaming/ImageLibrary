@@ -75,7 +75,7 @@ namespace ImageLibrary.Formats.Encoders
                     try { return ImageDds.Decode(input, width, height, format); }
                     catch (Exception ex) when (ex is DllNotFoundException || ex is EntryPointNotFoundException || ex is BadImageFormatException)
                     {
-                        Console.WriteLine($"[Bcn] image_dds: {ex.Message}");
+                        System.Diagnostics.Trace.TraceWarning($"[Bcn] image_dds: {ex.Message}");
                     }
                 }
             }

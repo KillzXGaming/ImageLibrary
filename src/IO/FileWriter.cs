@@ -219,20 +219,20 @@ namespace ImageLibrary.IO
 
         #region Strings
 
-        public void WriteZeroTerminatedString(string value, Encoding encoding_override = null)
+        public void WriteZeroTerminatedString(string value, Encoding? encoding_override = null)
         {
             var encoding = encoding_override ?? Encoding;
             Write(encoding.GetBytes(value));
             Write((byte)0);
         }
 
-        public void WriteString(string value, Encoding encoding_override = null)
+        public void WriteString(string value, Encoding? encoding_override = null)
         {
             var encoding = encoding_override ?? Encoding;
             Write(encoding.GetBytes(value));
         }
 
-        public void WriteFixedString(string value, int count, Encoding encoding_override = null)
+        public void WriteFixedString(string value, int count, Encoding? encoding_override = null)
         {
             var encoding = encoding_override ?? Encoding;
 
@@ -241,7 +241,7 @@ namespace ImageLibrary.IO
             if (buffer.Length > count)
             {
                 buffer = buffer.AsSpan().Slice(0, count).ToArray();
-                Console.WriteLine($"Warning! String {value} too long!");
+                System.Diagnostics.Trace.TraceWarning($"Warning! String {value} too long!");
             }
 
             Write(buffer);

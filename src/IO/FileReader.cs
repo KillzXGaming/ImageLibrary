@@ -242,7 +242,7 @@ namespace ImageLibrary.IO
             return encoding.GetString(this.ReadBytes((int)length)).Replace('\0', ' ').Replace(" ", "");
         }
 
-        public string[] ReadStrings(int count, Encoding encoding = null)
+        public string[] ReadStrings(int count, Encoding? encoding = null)
         {
             string[] strings = new string[count];
             for (int i = 0; i < count; i++)
@@ -251,7 +251,7 @@ namespace ImageLibrary.IO
             return strings;
         }
 
-        public string ReadStringZeroTerminated(Encoding encoding = null)
+        public string ReadStringZeroTerminated(Encoding? encoding = null)
         {
             List<byte> values = new List<byte>();
             while (this.BaseStream.Position < this.BaseStream.Length)

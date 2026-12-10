@@ -41,7 +41,7 @@ namespace ImageLibrary.Formats.Encoders.Ctr
             }
             catch (Exception ex) 
             {
-                Console.WriteLine($"RG_ETC1 is not available ({ex.Message}), using the C# ETC1 encoder");
+                System.Diagnostics.Trace.TraceWarning($"RG_ETC1 is not available ({ex.Message}), using the C# ETC1 encoder");
                 return false;
             }
         });

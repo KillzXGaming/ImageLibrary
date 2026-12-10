@@ -203,7 +203,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Ctr
 
         public static byte[] Encode(byte[] Data, int Width, int Height, bool hasAlpha)
         {
-            byte[] Out_Data = null;
+            byte[] Out_Data;
 
             // Os tiles com compressão ETC1 no 3DS estão embaralhados
             byte[] Out = new byte[(Width * Height * 4)];

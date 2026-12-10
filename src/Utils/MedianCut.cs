@@ -21,7 +21,7 @@ internal class MedianCut : IDisposable
         BGR555, // DS
     }
 
-    private Image<Rgba32> _srcImage;
+    private Image<Rgba32>? _srcImage;
     private readonly int _width, _height;
 
     private ColorBox[] _boxes = new ColorBox[256];
@@ -160,7 +160,7 @@ internal class MedianCut : IDisposable
 
         Array.Fill(_groupTable, null);
 
-        _srcImage.ProcessPixelRows(accessor =>
+        _srcImage!.ProcessPixelRows(accessor =>
         {
             for (int y = 0; y < _height; y++)
             {
@@ -274,7 +274,7 @@ internal class MedianCut : IDisposable
         _boxCount = count;
     }
 
-    private Image<Rgba32> Quantize(int targetColors, bool keepAlpha, IProgressTracker progress)
+    private Image<Rgba32> Quantize(int targetColors, bool keepAlpha, IProgressTracker? progress)
     {
         this.KeepAlpha = keepAlpha;
         Array.Fill(_groupTable, null);
@@ -291,7 +291,7 @@ internal class MedianCut : IDisposable
         }
 
         Rgba32[][] srcPixels = new Rgba32[_height][];
-        _srcImage.ProcessPixelRows(srcAccessor =>
+        _srcImage!.ProcessPixelRows(srcAccessor =>
         {
             for (int y = 0; y < _height; y++)
             {
@@ -321,7 +321,7 @@ internal class MedianCut : IDisposable
     }
 
     public static Image<Rgba32> Quantize(Image<Rgba32> bmp, int colors, PaletteFormat palFormat, bool keepAlpha,
-                                          IProgressTracker progress)
+                                          IProgressTracker? progress)
     {
         using (MedianCut mc = new MedianCut(bmp, palFormat))
         {

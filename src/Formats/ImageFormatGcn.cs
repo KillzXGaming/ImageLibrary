@@ -22,7 +22,7 @@ namespace ImageLibrary
     {
         public int PaletteEncodeColorCount = 256;
 
-        public RgbaColor[] GetPaletteColors() => Palette?.GetPaletteColors();
+        public RgbaColor[] GetPaletteColors() => Palette.GetPaletteColors();
 
         public void SetPaletteColor(RgbaColor color, int index)
         {

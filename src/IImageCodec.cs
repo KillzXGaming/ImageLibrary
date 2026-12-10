@@ -29,7 +29,7 @@ namespace ImageLibrary
             }
         }
 
-        public static bool TryGetCodec(ImageEncoder imageFormat, out IImageCodec codec)
+        public static bool TryGetCodec(ImageEncoder imageFormat, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out IImageCodec? codec)
         {
             LoadExternalCodecs();
 
@@ -69,13 +69,14 @@ namespace ImageLibrary
                             var assembly = Assembly.LoadFrom(file);
                             foreach (var type in GetTypes(assembly))
                             {
-                                if (!type.IsAbstract && !type.IsInterface && typeof(IImageCodec).IsAssignableFrom(type))
-                                    Subscribe((IImageCodec)Activator.CreateInstance(type));
+                                if (!type.IsAbstract && !type.IsInterface && typeof(IImageCodec).IsAssignableFrom(type)
+                                    && Activator.CreateInstance(type) is IImageCodec codec)
+                                    Subscribe(codec);
                             }
                         }
                         catch (Exception ex)
                         {
-                            Console.WriteLine($"Failed to load codec {Path.GetFileName(file)}: {ex.Message}");
+                            System.Diagnostics.Trace.TraceWarning($"Failed to load codec {Path.GetFileName(file)}: {ex.Message}");
                         }
                     }
                 }
@@ -86,10 +87,10 @@ namespace ImageLibrary
         static IEnumerable<Type> GetTypes(Assembly assembly)
         {
             try { return assembly.GetTypes(); }
-            catch (ReflectionTypeLoadException ex) { return ex.Types.Where(x => x != null); }
+            catch (ReflectionTypeLoadException ex) { return ex.Types.OfType<Type>(); }
         }
 
-        static Assembly Resolve(string folder, ResolveEventArgs e)
+        static Assembly? Resolve(string folder, ResolveEventArgs e)
         {
             var path = Path.Combine(folder, new AssemblyName(e.Name).Name + ".dll");
             return File.Exists(path) ? Assembly.LoadFrom(path) : null;

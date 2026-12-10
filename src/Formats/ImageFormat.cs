@@ -44,7 +44,7 @@ namespace ImageLibrary
         {
             // Custom encoder
             Encoder = encoder;
-            _name = encoder.ToString();
+            _name = encoder.ToString() ?? string.Empty;
         }
 
         public ImageFormat(DdsFile.DXGI_FORMAT dxgiFormat)

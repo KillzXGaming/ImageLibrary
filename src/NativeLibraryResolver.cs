@@ -12,7 +12,9 @@ namespace ImageLibrary
     /// </summary>
     internal static class NativeLibraryResolver
     {
+#pragma warning disable CA2255
         [ModuleInitializer]
+#pragma warning restore CA2255
         internal static void Init()
         {
             NativeLibrary.SetDllImportResolver(typeof(NativeLibraryResolver).Assembly, Resolve);
@@ -34,7 +36,7 @@ namespace ImageLibrary
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Failed to load the embedded {file}: {ex.Message}");
+                System.Diagnostics.Trace.TraceWarning($"Failed to load the embedded {file}: {ex.Message}");
             }
 
             string fallback = Path.GetFileNameWithoutExtension(file);

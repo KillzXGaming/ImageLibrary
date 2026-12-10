@@ -181,8 +181,6 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Ctr
             int BPP = Math.Max((int)bitsPerPixel / 8, 1);
             byte[] Output = new byte[CalculateLength(Width, Height, Format)];
 
-            Console.WriteLine(Format + " BPP " + BPP);
-            Console.WriteLine(Format + " bitsPerPixel " + bitsPerPixel);
 
             int OOffs = 0;
 

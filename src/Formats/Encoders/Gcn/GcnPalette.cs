@@ -16,7 +16,7 @@ namespace ImageLibrary.Formats.Encoders.Gcn
 
         public bool HasData => _paletteData?.Length > 0;
 
-        private byte[] _paletteData;
+        private byte[]? _paletteData;
 
         public GcnPalette() { }
         public GcnPalette(GcnPaletteFormats format)

@@ -26,8 +26,8 @@ namespace ImageLibrary.PlatformSwizzle
         public uint Alignment { get; set; }
         public uint SwizzleValue { get; set; }
         public uint[] Regs { get; set; } = new uint[4];
-        public uint[] MipOffsets { get; set; }
-        public byte[] MipData { get; set; }
+        public uint[]? MipOffsets { get; set; }
+        public byte[]? MipData { get; set; }
 
         public PlatformSwizzleWiiU(ImageEncoder imageFormat)
         {
@@ -163,7 +163,7 @@ namespace ImageLibrary.PlatformSwizzle
             else
             {
                 var mipData = MipData ?? Array.Empty<byte>();
-                int offset = mipLevel == 1 ? 0 : (int)MipOffsets[mipLevel - 1];
+                int offset = mipLevel == 1 ? 0 : (int)(MipOffsets?[mipLevel - 1] ?? 0);
                 level = new byte[info.surfSize];
                 Array.Copy(mipData, offset, level, 0, Math.Max(0, Math.Min(level.Length, mipData.Length - offset)));
             }

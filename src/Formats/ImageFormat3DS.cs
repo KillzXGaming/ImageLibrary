@@ -29,10 +29,7 @@ namespace ImageLibrary
         public PICATextureFormat Format { get; set; }
 
         /// <summary>
-        /// How the image is stored. Without a transformation the image is the stored rows in order, the first one at the top; with
-        /// <see cref="PICASwizzleTransformation.FlipY"/> it is upside down. <see cref="PICASwizzleTransformation.Rotate90"/> and
-        /// <see cref="PICASwizzleTransformation.Transposed"/> are combined with FlipY: the stored image has the width and height
-        /// swapped and is the image turned a quarter or mirrored on its diagonal.
+        /// How the swizzled image is stored.
         /// </summary>
         public PICASwizzleTransformation SwizzleTransformation { get; set; }
 

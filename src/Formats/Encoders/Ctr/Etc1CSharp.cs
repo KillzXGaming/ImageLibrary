@@ -215,7 +215,7 @@ namespace ImageLibrary.Formats.Encoders.Ctr
 
         public static byte[] ETC1_Encode(byte[] Data, int Width, int Height, PICATextureFormat format)
         {
-            byte[] Out_Data = null;
+            byte[] Out_Data;
 
             // Os tiles com compressão ETC1 no 3DS estão embaralhados
             byte[] Out = new byte[(Width * Height * 4)];

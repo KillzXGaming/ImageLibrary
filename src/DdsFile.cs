@@ -363,7 +363,7 @@ namespace ImageLibrary
         public DDSPFHeader PfHeader;
         public DX10Header Dx10Header;
 
-        public byte[] ImageData;
+        public byte[] ImageData = [];
         public bool IsDX10 => PfHeader.FourCC == FOURCC_DX10;
 
         public bool IsCubeMap
@@ -425,13 +425,13 @@ namespace ImageLibrary
         {
             using (var reader = new BinaryReader(stream))
             {
-                stream.Read(AsSpan(ref MainHeader));
-                stream.Read(AsSpan(ref PfHeader));
+                stream.ReadExactly(AsSpan(ref MainHeader));
+                stream.ReadExactly(AsSpan(ref PfHeader));
 
                 reader.BaseStream.Seek(MainHeader.Size + 4, SeekOrigin.Begin);
 
                 if (IsDX10)
-                    stream.Read(AsSpan(ref Dx10Header));
+                    stream.ReadExactly(AsSpan(ref Dx10Header));
 
                 SetupFormat();
 
@@ -794,13 +794,11 @@ namespace ImageLibrary
                 case FOURCC_R32:
                     this.Format = DXGI_FORMAT.DXGI_FORMAT_R32_FLOAT;
                     return;
-                    break;
                 default:
                     this.Format = DXGI_FORMAT.DXGI_FORMAT_R8G8B8A8_UNORM;
                     break;
             }
 
-            bool Compressed = false;
             bool HasLuminance = false;
             bool HasAlpha = false;
             bool IsRGB = false;
@@ -808,7 +806,6 @@ namespace ImageLibrary
             switch (PfHeader.Flags)
             {
                 case 4:
-                    Compressed = true;
                     break;
                 case 2:
                 case (uint)DDPF.LUMINANCE:

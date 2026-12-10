@@ -127,32 +127,32 @@ namespace ImageLibrary
         /// <summary>
         /// Event for when PropertiesObject has been edited in a user interface.
         /// </summary>
-        public EventHandler<PropertyChangedEventArgs> OnPropertyChanged;
+        public EventHandler<PropertyChangedEventArgs>? OnPropertyChanged;
 
         /// <summary>
         /// Event for when the texture has been edited.
         /// </summary>
-        public EventHandler OnEdited;
+        public EventHandler? OnEdited;
 
         /// <summary>
         /// Event for when the texture has been renamed.
         /// </summary>
-        public EventHandler OnRenamed;
+        public EventHandler? OnRenamed;
 
         /// <summary>
         /// 
         /// </summary>
-        public EventHandler OnRequestEditorUpdate;
+        public EventHandler? OnRequestEditorUpdate;
 
         /// <summary>
         /// 
         /// </summary>
-        public EventHandler OnRemoved;
+        public EventHandler? OnRemoved;
 
         /// <summary>
         /// Object instance for render attachment
         /// </summary>
-        public object RenderHandle;
+        public object? RenderHandle;
 
         // Editor functions
 
@@ -180,7 +180,7 @@ namespace ImageLibrary
         /// <summary>
         /// User view model for loading extra properties for the texture.
         /// </summary>
-        public object UserViewModel { get; set; }
+        public object? UserViewModel { get; set; }
 
         /// <summary>
         /// Set if the texture is being processed such as creating a render handle.
@@ -244,7 +244,7 @@ namespace ImageLibrary
         /// Imports a file based on the file extension.
         /// </summary>
         /// <param name="filePath"></param>
-        public virtual void Import(string filePath, ImportSettings settings = null)
+        public virtual void Import(string filePath, ImportSettings? settings = null)
         {
             if (filePath.EndsWith(".dds") || filePath.EndsWith(".dds2"))
             {
@@ -273,7 +273,7 @@ namespace ImageLibrary
         }
 
         // Converts the format to one that is supported.
-        private void ImportConverted(GenericTextureBase source, ImportSettings settings)
+        private void ImportConverted(GenericTextureBase source, ImportSettings? settings)
         {
             settings ??= new ImportSettings {
                 MipCount = (int)Math.Max(1, Math.Min(MipCount, ImageFormat.CalculateMipCount(source.Width, source.Height)))
@@ -287,7 +287,7 @@ namespace ImageLibrary
         /// <param name="image"></param>
         /// <param name="mipCount"></param>
         /// <returns></returns>
-        public virtual bool Import(Image<Rgba32> image, ImportSettings settings = null)
+        public virtual bool Import(Image<Rgba32> image, ImportSettings? settings = null)
         {
             settings ??= new ImportSettings();
 
@@ -577,7 +577,7 @@ namespace ImageLibrary
         /// <param name="arrayLevel"></param>
         /// <param name="mipLevel"></param>
         /// <returns></returns>
-        public OutputRgba GetRgba(ExportSettings settings = null)
+        public OutputRgba GetRgba(ExportSettings? settings = null)
         {
             settings ??= new ExportSettings();
 
@@ -684,7 +684,7 @@ namespace ImageLibrary
         /// <param name="path"></param>
         /// <param name="arrayLevel"></param>
         /// <param name="mipLevel"></param>
-        public virtual void Export(string path, ExportSettings settings = null)
+        public virtual void Export(string path, ExportSettings? settings = null)
         {
             settings ??= new ExportSettings();
 
@@ -730,7 +730,7 @@ namespace ImageLibrary
         /// <param name="arrayLevel"></param>
         /// <param name="mipLevel"></param>
         /// <returns></returns>
-        public Image<Rgba32> ToImage(ExportSettings settings = null)
+        public Image<Rgba32> ToImage(ExportSettings? settings = null)
         {
             var output = this.GetRgba(settings);
             return Image.LoadPixelData<Rgba32>(output.Rgba, (int)output.Width, (int)output.Height);
@@ -766,18 +766,18 @@ namespace ImageLibrary
 
         public class OutputRgba
         {
-            public byte[] Rgba;
+            public byte[] Rgba = [];
             public uint Width;
             public uint Height;
         }
 
         public class ImportSlice
         {
-            public Image<Rgba32> Image;
+            public Image<Rgba32> Image = null!;
             public int Array;
             public int Mip;
             public int Depth;
-            public byte[] Encoded;
+            public byte[] Encoded = [];
         }
 
         public class PropertyDisplay
@@ -788,7 +788,7 @@ namespace ImageLibrary
             public uint Depth => _texture.Depth;
             public uint ArrayCount => _texture.ArrayCount;
             public uint MipCount => _texture.MipCount;
-            public string ImageFormat => _texture.ImageFormat.ToString();
+            public string ImageFormat => _texture.ImageFormat.ToString() ?? string.Empty;
             public string Type => _texture.Type.ToString();
 
             private GenericTextureBase _texture;

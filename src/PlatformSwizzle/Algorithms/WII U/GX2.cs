@@ -39,12 +39,12 @@ namespace ImageLibrary.WiiU
             public uint firstMip;
             public uint numArray;
 
-            public byte[] data;
-            public byte[] mipData;
+            public byte[] data = [];
+            public byte[] mipData = [];
 
-            public uint[] mipOffset;
-            public byte[] compSel;
-            public uint[] texRegs;
+            public uint[] mipOffset = [];
+            public byte[] compSel = new byte[] { 0, 1, 2, 3 };
+            public uint[] texRegs = [];
         };
 
         public static uint expPitch = 0;
@@ -440,7 +440,6 @@ namespace ImageLibrary.WiiU
             uint mipSize = 0;
             uint dataSize = (uint)imageData.Length;
             uint bpp = GX2.surfaceGetBitsPerPixel((uint)Format) >> 3;
-            int DepthLevel = 1;
 
             if (dataSize <= 0)
                 throw new Exception($"Image is empty!!");
@@ -592,7 +591,7 @@ namespace ImageLibrary.WiiU
             surf.mipData = ByteUtil.CombineByteArray(mips.ToArray());
             mips.Clear();
 
-            surf.mipSize = surf.mipData != null ? (uint)surf.mipData.Length : 0;
+            surf.mipSize = (uint)surf.mipData.Length;
 
 
             /*   Console.WriteLine("");
@@ -696,14 +695,11 @@ namespace ImageLibrary.WiiU
 
 
             byte[] data = new byte[tex.data.Length];
-            byte[] mipdata = new byte[0];
-
-            if (tex.mipData != null)
-                mipdata = new byte[tex.mipData.Length];
+            byte[] mipdata = new byte[tex.mipData.Length];
 
             uint mipCount = tex.numMips;
             uint depthCount = 1;
-            if (tex.mipData == null || tex.mipData.Length <= 0)
+            if (tex.mipData.Length <= 0)
                 mipCount = 1;
             if (tex.depth > 1)
                 depthCount = tex.depth;
@@ -778,7 +774,7 @@ namespace ImageLibrary.WiiU
 
         public static List<List<byte[]>> Decode(GX2Surface tex, string DebugTextureName = "")
         {
-            if (tex.data == null || tex.data.Length <= 0)
+            if (tex.data.Length <= 0)
                 throw new Exception("Invalid GX2 surface data. Make sure to not open Tex2 files if this is one. Those will load automatically next to Tex1!");
 
             var surfdEBUG = getSurfaceInfo((GX2SurfaceFormat)tex.format, tex.width, tex.height, tex.depth, (uint)tex.dim, (uint)tex.tileMode, (uint)tex.aa, 0);
@@ -834,14 +830,10 @@ namespace ImageLibrary.WiiU
                 tex.numArray = 1;
 
             uint mipCount = tex.numMips;
-            if (tex.mipData == null || tex.mipData.Length <= 0)
+            if (tex.mipData.Length <= 0)
                 mipCount = 1;
 
-            int ArrayImageize = 0;
-            int ArrayMipImageize = 0;
-
-            if (tex.mipData != null)
-                ArrayMipImageize = tex.mipData.Length / (int)tex.depth;
+            int ArrayMipImageize = tex.mipData.Length / (int)tex.depth;
 
             int dataOffset = 0;
             int mipDataOffset = 0;

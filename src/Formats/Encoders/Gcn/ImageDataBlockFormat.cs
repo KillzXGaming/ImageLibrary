@@ -22,7 +22,7 @@ namespace ImageLibrary.Formats.Encoders.Gcn
 {
     public sealed class ImageDataBlockFormat
     {
-        private static ImageDataBlockFormat _i4, _i8, _ia4, _ia8, _rgb565, _rgb5a3, _rgba32, _c4, _c8, _c14x2, _cmpr;
+        private static ImageDataBlockFormat? _i4, _i8, _ia4, _ia8, _rgb565, _rgb5a3, _rgba32, _cmpr;
 
         public static ImageDataBlockFormat I4 { get { if (_i4 == null) _i4 = new ImageDataBlockFormat("I4", "I4", 4, 0, 8, 8, 32, false, false, false, false, 0, 0, ConvertBlockToI4, ConvertBlockFromI4); return _i4; } }
         public static ImageDataBlockFormat I8 { get { if (_i8 == null) _i8 = new ImageDataBlockFormat("I8", "I8", 8, 0, 8, 4, 32, false, false, false, false, 0, 0, ConvertBlockToI8, ConvertBlockFromI8); return _i8; } }
@@ -76,7 +76,7 @@ namespace ImageLibrary.Formats.Encoders.Gcn
             return height + (BlockHeight - height % BlockHeight) % BlockHeight;
         }
 
-        public byte[] ConvertFrom(byte[] data, int width, int height, ProgressChangedEventHandler progress = null)
+        public byte[] ConvertFrom(byte[] data, int width, int height, ProgressChangedEventHandler? progress = null)
         {
             byte[] result, blockResult, block;
             int step;
@@ -105,7 +105,7 @@ namespace ImageLibrary.Formats.Encoders.Gcn
             return ImageHelper.ConvertBgraToRgba(result);
         }
 
-        public byte[] ConvertTo(byte[] data, int width, int height, ProgressChangedEventHandler progress)
+        public byte[] ConvertTo(byte[] data, int width, int height, ProgressChangedEventHandler? progress)
         {
             byte[] result, block, blockResult;
             int step;
@@ -471,7 +471,7 @@ namespace ImageLibrary.Formats.Encoders.Gcn
 
             if (dist == -1)
             {
-                palette = new byte[][] { new byte[] { 0, 0, 0, 0xff }, new byte[] { 0xff, 0xff, 0xff, 0xff }, null, null };
+                palette = new byte[][] { new byte[] { 0, 0, 0, 0xff }, new byte[] { 0xff, 0xff, 0xff, 0xff }, new byte[4], new byte[4] };
             }
             else
             {

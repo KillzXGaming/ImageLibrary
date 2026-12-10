@@ -21,7 +21,7 @@ namespace ImageLibrary.Formats.Encoders.Gcn
         }
 
         public bool Equals(Color32 other) => R == other.R && G == other.G && B == other.B && A == other.A;
-        public override bool Equals(object obj) => obj is Color32 other && Equals(other);
+        public override bool Equals(object? obj) => obj is Color32 other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(R, G, B, A);
 
         public override string ToString()

@@ -93,7 +93,7 @@ namespace ImageLibrary.Utils
             TextureChannelType blueComponent, 
             TextureChannelType alphaComponent)
         {
-            if (rgba?.Length != width * height * 4) //invalid image, skip
+            if (rgba.Length != width * height * 4) //invalid image, skip
                 return rgba;
 
             //Check if need to swap component channels

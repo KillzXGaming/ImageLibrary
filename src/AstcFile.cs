@@ -48,7 +48,7 @@ namespace ImageLibrary
         /// <summary>
         /// The data encoded as ASTC.
         /// </summary>
-        public byte[] DataBlock;
+        public byte[] DataBlock = [];
 
         public AstcFile() { }
         public AstcFile(Astc encoder, uint width, uint height, uint depth, byte[] data)

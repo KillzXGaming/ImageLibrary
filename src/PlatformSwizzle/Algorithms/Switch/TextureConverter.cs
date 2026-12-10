@@ -34,7 +34,7 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
         {
             BlockDimX64 dims = new BlockDimX64() { width = blockSizes.Item1, height = blockSizes.Item2, depth = blockSizes.Item3, };
             if (array_level >= array_count || mip_level >= mip_count)
-                return null;
+                throw new ArgumentOutOfRangeException(nameof(array_level), $"Layer {array_level} mip {mip_level} is out of range for {array_count} layers and {mip_count} mips.");
 
             var blockHeightMip0 = GetBlockHeight(DIV_ROUND_UP(height, (uint)dims.height));
             if (blockHeightOverride >= 0)

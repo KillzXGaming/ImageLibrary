@@ -60,7 +60,7 @@ namespace ImageLibrary.Formats.Encoders
         public byte[] Decode(byte[] data, uint width, uint height)
         {
             // Check for other codecs that may be faster
-            if (ImageCodecs.TryGetCodec(this, out IImageCodec codec))
+            if (ImageCodecs.TryGetCodec(this, out var codec))
                 return codec.Decode(this, data, width, height);
 
             return ASTCDecoder.DecodeToRGBA8888(data,
@@ -69,18 +69,10 @@ namespace ImageLibrary.Formats.Encoders
 
         public byte[] Encode(byte[] data, uint width, uint height)
         {
-            if (ImageCodecs.TryGetCodec(this, out IImageCodec codec))
+            if (ImageCodecs.TryGetCodec(this, out var codec))
                 return codec.Encode(this, data, width, height);
 
-            throw new NotImplementedException($"Built in ASTC encoding is not supported! Ensure you use the ImageLibrary.AstcEnc nuget package!");
-
-            uint block_count_x = ((uint)width + BlockWidth - 1) / BlockWidth;
-            uint block_count_y = ((uint)height + BlockHeight - 1) / BlockHeight;
-
-            uint compLen = block_count_x * block_count_y * 16;
-            byte[] comp_data = new byte[compLen];
-
-            return comp_data;
+            throw new NotSupportedException($"Built in ASTC encoding is not supported! Ensure you use the Toolbox.ImageLibrary.AstcEnc nuget package!");
         }
 
         public override string ToString()
