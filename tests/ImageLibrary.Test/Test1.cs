@@ -60,8 +60,23 @@ namespace ImageLibrary.Test
             textureBase.Import(image);
             textureBase.ExportDDS(Path.Combine(OUTPUT_FOLDER, $"TEST_{format}.dds"));
         }
-        
-       
+
+        [TestMethod]
+        [DataRow(DdsFile.DXGI_FORMAT.DXGI_FORMAT_BC6H_UF16)]
+        [DataRow(DdsFile.DXGI_FORMAT.DXGI_FORMAT_BC6H_SF16)]
+        public void TestEncodeBC6(DdsFile.DXGI_FORMAT format)
+        {
+            using var image = Image.Load<Rgba32>(IMG_FILE);
+
+            Directory.CreateDirectory(OUTPUT_FOLDER);
+
+            GenericTextureBase textureBase = new();
+            textureBase.ImageFormat = new ImageFormat(format);
+            textureBase.Import(image);
+            textureBase.ExportDDS(Path.Combine(OUTPUT_FOLDER, $"TEST_{format}.dds"));
+        }
+
+
         [TestMethod]
         [DataRow(TextureFormat.R8_UNORM, "R", 0)]
         [DataRow(TextureFormat.R8_SNORM, "R", 1)]
