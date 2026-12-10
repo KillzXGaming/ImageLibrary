@@ -231,6 +231,45 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
                 mipmapCount, layerCount, isOrin);
         }
 
+        public static byte[] DeswizzleMip(
+            uint width, uint height, uint depth,
+            ReadOnlySpan<byte> source,
+            BlockDimX64 dim, uint blockHeightMip0, uint bytesPerPixel,
+            uint mipmapCount, uint layer, uint mipLevel, bool isOrin)
+        {
+            blockHeightMip0 = SurfaceBlockHeight(depth, blockHeightMip0);
+            uint blockDepthMip0 = BlockDepth(depth);
+
+            ulong layerSize = 0;
+            ulong mipOffset = 0;
+            for (int mip = 0; mip < mipmapCount; mip++)
+            {
+                var (w, h, d) = GetMipSize(width, height, depth, dim, mip);
+                ulong size = SwizzledMipSize(w, h, d, MipBlockHeight(h, blockHeightMip0), bytesPerPixel);
+                if (mip < mipLevel)
+                    mipOffset += size;
+                layerSize += size;
+            }
+
+            ulong offset = mipOffset;
+            if (layer > 0)
+                offset += AlignLayerSize(layerSize, height, depth, blockHeightMip0, 1) * layer;
+
+            var (mipWidth, mipHeight, mipDepth) = GetMipSize(width, height, depth, dim, (int)mipLevel);
+            uint blockHeight = MipBlockHeight(mipHeight, blockHeightMip0);
+            uint blockDepth = MipBlockDepth(mipDepth, blockDepthMip0);
+            ulong swizzledSize = SwizzledMipSize(mipWidth, mipHeight, mipDepth, blockHeight, bytesPerPixel);
+
+            if ((ulong)source.Length < offset + swizzledSize)
+                throw new ArgumentException(
+                    $"[tegra_swizzle] not enough data: expected {offset + swizzledSize} bytes, got {source.Length}.");
+
+            var output = new byte[DeswizzledMipSize(mipWidth, mipHeight, mipDepth, bytesPerPixel)];
+            SwizzleMip(true, mipWidth, mipHeight, mipDepth, source.Slice((int)offset), output,
+                blockHeight, blockDepth, bytesPerPixel, isOrin);
+            return output;
+        }
+
         #endregion
 
         private static void ProcessSurface(

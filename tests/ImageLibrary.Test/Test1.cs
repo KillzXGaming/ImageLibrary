@@ -1,8 +1,10 @@
 ﻿using ImageLibrary.Formats.Encoders.Gcn;
+using ImageLibrary.PlatformSwizzle.Algorithms.Switch;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using System.Net;
+using System.Security.Cryptography;
 
 namespace ImageLibrary.Test
 {
@@ -263,6 +265,67 @@ namespace ImageLibrary.Test
             textureBase.ImageFormat = new ImageFormatDS(format);
             textureBase.Import(image);
             textureBase.Export(Path.Combine(OUTPUT_FOLDER, $"NITRO_{format}.png"));
+        }
+
+        [TestMethod]
+        [DataRow(256u, 256u, 1u, 1u, 1u, 1u, 4u, 9u, false, "0734EFE0A1FB69F7", "59AFFAB6A1AF66CD")]
+        [DataRow(300u, 200u, 1u, 1u, 1u, 1u, 4u, 4u, false, "4049EADEC56F8B80", "40B5B088A7DB9744")]
+        [DataRow(513u, 17u, 1u, 1u, 1u, 1u, 1u, 1u, false, "B56A0BFDC047AF2B", "80EE2ACA91E7F905")]
+        [DataRow(64u, 64u, 1u, 1u, 1u, 1u, 16u, 7u, false, "165E4E709540D9C8", "444EC6C7A5B82E76")]
+        [DataRow(1024u, 512u, 1u, 1u, 4u, 4u, 8u, 11u, false, "DB82CCCC20A5FA32", "D05CA3C866D1DE1C")]
+        [DataRow(128u, 128u, 1u, 6u, 4u, 4u, 16u, 8u, false, "BA345EDE15EB0808", "4782234502EBD9A1")]
+        [DataRow(333u, 277u, 1u, 1u, 5u, 4u, 16u, 3u, false, "F5F13D154EE9962A", "79F173906B18861E")]
+        [DataRow(1000u, 700u, 1u, 1u, 12u, 12u, 16u, 1u, false, "AD1B13BF103255F7", "429E8970CA64EA0E")]
+        [DataRow(64u, 64u, 64u, 1u, 1u, 1u, 4u, 7u, false, "4C5BE373D57E7587", "DCA5219957213C6A")]
+        [DataRow(40u, 30u, 13u, 1u, 1u, 1u, 4u, 3u, false, "7441FE323F37E1CF", "849280B8CF4BD08E")]
+        [DataRow(96u, 80u, 1u, 3u, 1u, 1u, 8u, 5u, false, "22EF2FEFBEF6AE3E", "E5518104609D7296")]
+        [DataRow(256u, 256u, 1u, 1u, 1u, 1u, 4u, 9u, true, "32510B4C79F59B16", "8AECABA61AE701C9")]
+        [DataRow(128u, 128u, 1u, 6u, 4u, 4u, 8u, 8u, true, "6EDC1FFFB99DA21E", "8D19F443C2998614")]
+        [DataRow(200u, 150u, 1u, 4u, 1u, 1u, 2u, 6u, true, "DF6AF8068473BE8B", "D646EC4F7F90E309")]
+        [DataRow(333u, 277u, 1u, 1u, 6u, 5u, 16u, 3u, true, "A444157033A5E138", "BCA63DC57BA647EE")]
+        public void TestSwitchSwizzle(uint width, uint height, uint depth, uint layers, uint blockWidth, uint blockHeight,
+            uint bpp, uint mips, bool isOrin, string swizzledHash, string deswizzledHash)
+        {
+            var dim = new BlockDimX64 { width = blockWidth, height = blockHeight, depth = 1 };
+            uint blockHeightMip0 = TegraSwizzle.BlockHeightMip0((height + blockHeight - 1) / blockHeight);
+            ulong swizzledSize = TegraSwizzle.SwizzledSurfaceSize(width, height, depth, dim, blockHeightMip0, bpp, mips, layers);
+            ulong deswizzledSize = TegraSwizzle.DeswizzledSurfaceSize(width, height, depth, dim, bpp, mips, layers);
+
+            static byte[] Pattern(ulong length)
+            {
+                var data = new byte[length];
+                for (ulong i = 0; i < length; i++)
+                    data[i] = (byte)((uint)(i * 0x9E3779B1u) >> 24);
+                return data;
+            }
+            static string Hash(byte[] data) => Convert.ToHexString(SHA256.HashData(data)).Substring(0, 16);
+
+            var linear = Pattern(deswizzledSize);
+            var swizzled = new byte[swizzledSize];
+            TegraSwizzle.SwizzleSurface(width, height, depth, linear, swizzled, dim, blockHeightMip0, bpp, mips, layers, isOrin);
+            Assert.AreEqual(swizzledHash, Hash(swizzled));
+
+            var roundTrip = new byte[deswizzledSize];
+            TegraSwizzle.DeswizzleSurface(width, height, depth, swizzled, roundTrip, dim, blockHeightMip0, bpp, mips, layers, isOrin);
+            CollectionAssert.AreEqual(linear, roundTrip);
+
+            var source = Pattern(swizzledSize);
+            var deswizzled = new byte[deswizzledSize];
+            TegraSwizzle.DeswizzleSurface(width, height, depth, source, deswizzled, dim, blockHeightMip0, bpp, mips, layers, isOrin);
+            Assert.AreEqual(deswizzledHash, Hash(deswizzled));
+
+            int offset = 0;
+            for (uint layer = 0; layer < layers; layer++)
+            {
+                for (uint mip = 0; mip < mips; mip++)
+                {
+                    var slice = TextureConverter.DeswizzleSurfaceSlice(width, height, depth, layers, mips,
+                        (blockWidth, blockHeight, 1), bpp, layer, mip, source, isOrin);
+                    CollectionAssert.AreEqual(deswizzled.AsSpan(offset, slice.Length).ToArray(), slice);
+                    offset += slice.Length;
+                }
+            }
+            Assert.AreEqual((int)deswizzledSize, offset);
         }
     }
 }

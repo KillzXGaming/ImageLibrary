@@ -33,31 +33,22 @@ namespace ImageLibrary.PlatformSwizzle.Algorithms.Switch
             (uint, uint, uint) blockSizes, uint bpp, uint array_level, uint mip_level, byte[] data, bool is_orin = false, int blockHeightOverride = -1)
         {
             BlockDimX64 dims = new BlockDimX64() { width = blockSizes.Item1, height = blockSizes.Item2, depth = blockSizes.Item3, };
-
-            // Here we just deswizzle full surface and slice out what we need
-            var output = Deswizzle(width, height, depth, array_count, mip_count, blockSizes, bpp, data, is_orin, blockHeightOverride).AsSpan();
+            if (array_level >= array_count || mip_level >= mip_count)
+                return null;
 
             var blockHeightMip0 = GetBlockHeight(DIV_ROUND_UP(height, (uint)dims.height));
             if (blockHeightOverride >= 0)
                 blockHeightMip0 = (uint)(1 << Math.Max(Math.Min(blockHeightOverride, 5), 0));
 
-            uint offset = 0;
-            for (int a = 0; a < array_count; a++)
+            var sw_size = GetSwizzleSurfaceSize(width, height, depth, array_count, mip_count, dims, blockHeightMip0, bpp);
+            if ((int)sw_size > data.Length)
             {
-                for (int mip = 0; mip < mip_count; mip++)
-                {
-                    var mip_width = Math.Max(width >> mip, 1);
-                    var mip_height = Math.Max(height >> mip, 1);
-                    var mip_depth = Math.Max(depth >> mip, 1);
-                    var dst_size = GetDeswizzleSurfaceSize(mip_width, mip_height, mip_depth, 1, 1, dims, bpp);
-
-                    if (a == array_level && mip == mip_level)
-                        return output.Slice((int)offset, (int)dst_size).ToArray();
-
-                    offset += dst_size;
-                }
+                var expanded = new byte[sw_size];
+                Array.Copy(data, 0, expanded, 0, data.Length);
+                data = expanded;
             }
-            return null;
+
+            return TegraSwizzle.DeswizzleMip(width, height, depth, data, dims, blockHeightMip0, bpp, mip_count, array_level, mip_level, is_orin);
         }
 
         // To swizzle a certain slice
