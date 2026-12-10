@@ -72,11 +72,14 @@ namespace ImageLibrary.Formats.Encoders
             if (ImageCodecs.TryGetCodec(this, out IImageCodec codec))
                 return codec.Encode(this, data, width, height);
 
+            throw new NotImplementedException($"Built in ASTC encoding is not supported! Ensure you use the ImageLibrary.AstcEnc nuget package!");
+
             uint block_count_x = ((uint)width + BlockWidth - 1) / BlockWidth;
             uint block_count_y = ((uint)height + BlockHeight - 1) / BlockHeight;
 
             uint compLen = block_count_x * block_count_y * 16;
             byte[] comp_data = new byte[compLen];
+
             return comp_data;
         }
 
