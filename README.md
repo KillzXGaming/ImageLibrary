@@ -182,3 +182,22 @@ Raw with rgba, width, height.
 ```cs
 var output = texture.GetRgba();
 ```
+
+Import .png/.dds/.astc
+```cs
+  texture.Import($"exported.png", new ImportSettings()
+  {
+      AutomateMipmaps = true, // or MipCount to use custom count. Not used for .dds/.astc
+      // CrossCubemap to use cross cube map 
+  });
+```
+
+Inject a slice mip/array into the image
+```cs
+texture.ImportSlices($"mip.png", array:0, depth:0, mip:0);
+```
+
+Encode directly from image format.
+```cs
+byte[] encoded_slice = texture.ImageFormat.Encode(output.Rgba, output.Width, output.Height);
+```
